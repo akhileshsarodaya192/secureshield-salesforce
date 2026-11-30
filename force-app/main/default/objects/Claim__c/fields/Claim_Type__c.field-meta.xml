@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Claim_Type__c</fullName>
+    <label>Claim Type</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Cashless</fullName>
+                <default>false</default>
+                <label>Cashless</label>
+            </value>
+            <value>
+                <fullName>Reimbursement</fullName>
+                <default>false</default>
+                <label>Reimbursement</label>
+            </value>
+            <value>
+                <fullName>Own Damage</fullName>
+                <default>false</default>
+                <label>Own Damage</label>
+            </value>
+            <value>
+                <fullName>Third-Party</fullName>
+                <default>false</default>
+                <label>Third-Party</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

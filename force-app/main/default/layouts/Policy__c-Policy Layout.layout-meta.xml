@@ -28,10 +28,6 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Edit</behavior>
-                <field>User__c</field>
-            </layoutItems>
-            <layoutItems>
-                <behavior>Edit</behavior>
                 <field>Policy_Type__c</field>
             </layoutItems>
             <layoutItems>
@@ -85,6 +81,10 @@
             <layoutItems>
                 <behavior>Edit</behavior>
                 <field>Quote__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Edit</behavior>
+                <field>Agent__c</field>
             </layoutItems>
         </layoutColumns>
         <layoutColumns>

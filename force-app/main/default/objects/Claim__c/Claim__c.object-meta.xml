@@ -155,9 +155,10 @@
     <externalSharingModel>Private</externalSharingModel>
     <label>Claim</label>
     <nameField>
+        <displayFormat>CLM-{000000}</displayFormat>
         <label>Claim Name</label>
         <trackHistory>false</trackHistory>
-        <type>Text</type>
+        <type>AutoNumber</type>
     </nameField>
     <pluralLabel>Claims</pluralLabel>
     <searchLayouts></searchLayouts>
