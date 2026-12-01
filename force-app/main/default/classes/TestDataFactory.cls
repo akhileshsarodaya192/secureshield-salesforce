@@ -65,4 +65,19 @@ public class TestDataFactory {
         if (doInsert) { insert claims; }
         return claims;
     }
+        // Policies must already be inserted
+    public static List<Premium_Payment__c> createPayments(List<Policy__c> policies, Date dueDate, String status, Boolean doInsert) {
+        List<Premium_Payment__c> payments = new List<Premium_Payment__c>();
+        for (Policy__c p : policies) {
+            payments.add(new Premium_Payment__c(
+                Policy__c = p.Id,
+                Installment_Number__c = 1,
+                Amount__c = 3000,
+                Due_Date__c = dueDate,
+                Status__c = status
+            ));
+        }
+        if (doInsert) { insert payments; }
+        return payments;
+    }
 }
