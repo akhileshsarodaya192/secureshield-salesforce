@@ -33,7 +33,7 @@
             <value>
                 <fullName>Excluded Treatment or Damage</fullName>
                 <default>false</default>
-                <label>Excluded Treatment or Damage</label>
+                <label>Excluded Treatment</label>
             </value>
             <value>
                 <fullName>Coverage Limit Exhausted</fullName>
@@ -59,6 +59,11 @@
                 <fullName>Other</fullName>
                 <default>false</default>
                 <label>Other</label>
+            </value>
+            <value>
+                <fullName>Non-Network Hospital</fullName>
+                <default>false</default>
+                <label>Non-Network Hospital</label>
             </value>
         </valueSetDefinition>
     </valueSet>

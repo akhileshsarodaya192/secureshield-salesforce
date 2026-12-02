@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cashless_Needs_Network_Partner</fullName>
+    <active>true</active>
+    <description>Cashless claims need a network hospital with cashless enabled</description>
+    <errorConditionFormula>AND(
+    ISPICKVAL(Claim_Type__c, &apos;Cashless&apos;),
+    OR(
+        ISBLANK(Partner__c),
+        NOT(Partner__r.Cashless_Enabled__c),
+        NOT(ISPICKVAL(Partner__r.Network_Status__c, &apos;Network&apos;))
+    )
+)</errorConditionFormula>
+    <errorMessage>Cashless claims need a network hospital with cashless enabled.</errorMessage>
+</ValidationRule>

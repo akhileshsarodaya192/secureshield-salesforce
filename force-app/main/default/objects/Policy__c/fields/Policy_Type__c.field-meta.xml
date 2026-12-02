@@ -18,6 +18,7 @@
             <value>
                 <fullName>Motor</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Motor</label>
             </value>
         </valueSetDefinition>

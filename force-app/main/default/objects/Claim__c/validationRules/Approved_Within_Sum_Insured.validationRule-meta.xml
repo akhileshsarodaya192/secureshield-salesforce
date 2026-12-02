@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Approved_Within_Sum_Insured</fullName>
+    <active>true</active>
+    <errorConditionFormula>Approved_Amount__c &gt; Policy__r.Remaining_Sum_Insured__c</errorConditionFormula>
+    <errorMessage>Approved amount cannot exceed the remaining sum insured</errorMessage>
+</ValidationRule>

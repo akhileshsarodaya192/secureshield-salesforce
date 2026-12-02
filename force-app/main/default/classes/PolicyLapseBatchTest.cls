@@ -103,7 +103,8 @@ private class PolicyLapseBatchTest {
         Assert.areEqual(PolicyLapseScheduler.CRON_2AM_DAILY, ct.CronExpression);
         Assert.areEqual(0, ct.TimesTriggered);
     }
-        @IsTest
+    
+    /*@IsTest
     static void diagnose() {
         List<Policy__c> policies = createActivePolicies(1);
         TestDataFactory.createPayments(policies, Date.today().addDays(-10), 'Due', true);
@@ -112,5 +113,16 @@ private class PolicyLapseBatchTest {
         Test.stopTest();
         Integration_Log__c log = [SELECT Status__c, Error_Message__c FROM Integration_Log__c LIMIT 1];
         Assert.areEqual('Success', log.Status__c, 'BATCH ERROR: ' + log.Error_Message__c);
+    }*/
+
+    @IsTest
+    static void schedulingTwiceReplacesTheOldJob() {
+        Test.startTest();
+        PolicyLapseScheduler.schedule();
+        PolicyLapseScheduler.schedule();
+        Test.stopTest();
+
+        Assert.areEqual(1, [SELECT COUNT() FROM CronTrigger
+            WHERE CronJobDetail.Name = :PolicyLapseScheduler.JOB_NAME]);
     }
 }

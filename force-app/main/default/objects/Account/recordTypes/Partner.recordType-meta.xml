@@ -2,7 +2,7 @@
 <RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Partner</fullName>
     <active>true</active>
-    <description>Hospitals, garages and network providers</description>
+    <description>Hospitals and network providers</description>
     <label>Partner</label>
     <picklistValues>
         <picklist>AccountSource</picklist>
@@ -223,6 +223,21 @@
         </values>
     </picklistValues>
     <picklistValues>
+        <picklist>Network_Status__c</picklist>
+        <values>
+            <fullName>Network</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Non-Network</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Suspended</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
         <picklist>Ownership</picklist>
         <values>
             <fullName>Other</fullName>
@@ -243,10 +258,6 @@
     </picklistValues>
     <picklistValues>
         <picklist>Partner_Type__c</picklist>
-        <values>
-            <fullName>Garage</fullName>
-            <default>false</default>
-        </values>
         <values>
             <fullName>Hospital</fullName>
             <default>false</default>
@@ -329,6 +340,33 @@
         </values>
         <values>
             <fullName>Silver</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Specialities__c</picklist>
+        <values>
+            <fullName>Cardiology</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>General Medicine</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Maternity</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Neurology</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Oncology</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Orthopaedics</fullName>
             <default>false</default>
         </values>
     </picklistValues>

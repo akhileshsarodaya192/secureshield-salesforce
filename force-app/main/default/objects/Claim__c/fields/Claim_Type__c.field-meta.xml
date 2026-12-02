@@ -23,11 +23,13 @@
             <value>
                 <fullName>Own Damage</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Own Damage</label>
             </value>
             <value>
                 <fullName>Third-Party</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Third-Party</label>
             </value>
         </valueSetDefinition>

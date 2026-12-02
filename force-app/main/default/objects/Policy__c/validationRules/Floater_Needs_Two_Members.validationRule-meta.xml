@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Floater_Needs_Two_Members</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    NOT($Setup.Trigger_Settings__c.Bypass_Validation_Rules__c),
+    ISPICKVAL(Status__c, &apos;Active&apos;),
+    ISPICKVAL(Cover_Type__c, &apos;Family Floater&apos;),
+    Members_Count__c &lt; 2
+)</errorConditionFormula>
+    <errorMessage>Floater Needs Two Members</errorMessage>
+</ValidationRule>

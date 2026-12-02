@@ -26,8 +26,14 @@
                 <label>Half-yearly</label>
             </value>
             <value>
+                <fullName>Annual</fullName>
+                <default>false</default>
+                <label>Annual</label>
+            </value>
+            <value>
                 <fullName>Yearly</fullName>
                 <default>false</default>
+                <isActive>false</isActive>
                 <label>Yearly</label>
             </value>
         </valueSetDefinition>
