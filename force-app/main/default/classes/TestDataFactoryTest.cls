@@ -17,12 +17,52 @@ private class TestDataFactoryTest {
     }
 
     @IsTest
-    static void createsMotorRecords() {
-        List<Account> accounts = TestDataFactory.createAccounts(1, true);
-        List<Policy__c> policies = TestDataFactory.createPolicies(5, accounts[0].Id, 'Motor', true);
-        List<Coverage__c> coverages = TestDataFactory.createCoverages(policies, true);
+    static void createsFamilyFloaterWithMembers() {
+        Account acc = TestDataFactory.createAccounts(1, true)[0];
+        List<Policy__c> policies = TestDataFactory.createPolicies(1, acc.Id, 'Health', 'Family Floater', true);
 
-        Assert.areEqual(5, coverages.size());
-        Assert.areEqual('Own Damage', coverages[0].Coverage_Type__c);
+        TestDataFactory.createMembers(policies, 3, true);
+
+        Policy__c p = [
+            SELECT Cover_Type__c, Plan_Tier__c, Members_Count__c
+            FROM Policy__c WHERE Id = :policies[0].Id
+        ];
+        Assert.areEqual('Family Floater', p.Cover_Type__c);
+        Assert.areEqual('Gold', p.Plan_Tier__c);
+        Assert.areEqual(3, p.Members_Count__c);
+    }
+
+    @IsTest
+    static void createsActivePoliciesWithoutMembers() {
+        // Possible only because the factory bypasses the member-count validation rules
+        Account acc = TestDataFactory.createAccounts(1, true)[0];
+        List<Policy__c> policies = TestDataFactory.createPolicies(3, acc.Id, 'Health', false);
+        for (Policy__c p : policies) {
+            p.Status__c = 'Active';
+        }
+        insert policies;
+
+        Assert.areEqual(3, [SELECT COUNT() FROM Policy__c WHERE Status__c = 'Active']);
+    }
+
+    @IsTest
+    static void rejectsNonHealthPolicyType() {
+        Account acc = TestDataFactory.createAccounts(1, true)[0];
+        try {
+            TestDataFactory.createPolicies(1, acc.Id, 'Motor', false);
+            Assert.fail('Expected TestDataException');
+        } catch (TestDataFactory.TestDataException e) {
+            Assert.isTrue(e.getMessage().contains('Health only'));
+        }
+    }
+
+    @IsTest
+    static void rejectsInvalidMemberCount() {
+        try {
+            TestDataFactory.createMembers(new List<Policy__c>(), 0, false);
+            Assert.fail('Expected TestDataException');
+        } catch (TestDataFactory.TestDataException e) {
+            Assert.isTrue(e.getMessage().contains('between 1 and 6'));
+        }
     }
 }

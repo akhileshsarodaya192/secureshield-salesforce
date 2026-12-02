@@ -15,11 +15,6 @@
                 <label>Hospital</label>
             </value>
             <value>
-                <fullName>Garage</fullName>
-                <default>false</default>
-                <label>Garage</label>
-            </value>
-            <value>
                 <fullName>Network Pharmacy</fullName>
                 <default>false</default>
                 <label>Network Pharmacy</label>
@@ -28,6 +23,22 @@
                 <fullName>Other</fullName>
                 <default>false</default>
                 <label>Other</label>
+            </value>
+            <value>
+                <fullName>Day Care Centre</fullName>
+                <default>false</default>
+                <label>Day Care Centre</label>
+            </value>
+            <value>
+                <fullName>Diagnostic Centre</fullName>
+                <default>false</default>
+                <label>Diagnostic Centre</label>
+            </value>
+            <value>
+                <fullName>Garage</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>Garage</label>
             </value>
         </valueSetDefinition>
     </valueSet>

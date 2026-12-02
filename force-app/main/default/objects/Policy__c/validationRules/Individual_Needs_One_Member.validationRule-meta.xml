@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Individual_Needs_One_Member</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    NOT($Setup.Trigger_Settings__c.Bypass_Validation_Rules__c),
+    ISPICKVAL(Status__c, &apos;Active&apos;),
+    ISPICKVAL(Cover_Type__c, &apos;Individual&apos;),
+    Members_Count__c &lt;&gt; 1
+)</errorConditionFormula>
+    <errorMessage>Individual Needs One Member</errorMessage>
+</ValidationRule>

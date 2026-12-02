@@ -58,7 +58,7 @@ private class PolicyTriggerHandlerTest {
     @IsTest
     static void updatingStatusRecalculatesTotals() {
         Account acc = TestDataFactory.createAccounts(1, true)[0];
-        List<Policy__c> policies = TestDataFactory.createPolicies(10, acc.Id, 'Motor', true);
+        List<Policy__c> policies = TestDataFactory.createPolicies(10, acc.Id, 'Health', true);
 
         for (Policy__c p : policies) {
             p.Status__c = 'Active';

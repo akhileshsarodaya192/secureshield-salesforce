@@ -3,6 +3,10 @@
     <label>Health 61-75 West</label>
     <protected>false</protected>
     <values>
+        <field>Additional_Member_Loading__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
         <field>Base_Rate__c</field>
         <value xsi:type="xsd:double">28000.0</value>
     </values>
@@ -15,6 +19,10 @@
         <value xsi:type="xsd:double">61.0</value>
     </values>
     <values>
+        <field>Plan_Tier__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
         <field>Policy_Type__c</field>
         <value xsi:type="xsd:string">Health</value>
     </values>
@@ -25,5 +33,9 @@
     <values>
         <field>Risk_Multiplier__c</field>
         <value xsi:type="xsd:double">1.2</value>
+    </values>
+    <values>
+        <field>Sum_Insured__c</field>
+        <value xsi:nil="true"/>
     </values>
 </CustomMetadata>

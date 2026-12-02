@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cashless_Needs_PreAuth</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(ISPICKVAL(Claim_Type__c,&apos;Cashless&apos;), ISPICKVAL(Status__c,&apos;Approved&apos;), NOT(ISPICKVAL(Pre_Auth_Status__c,&apos;Approved&apos;)))</errorConditionFormula>
+    <errorMessage>Cashless claims need an approved pre-authorisation before approval</errorMessage>
+</ValidationRule>

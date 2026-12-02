@@ -40,6 +40,11 @@
                 <default>false</default>
                 <label>Closed</label>
             </value>
+            <value>
+                <fullName>Query Raised</fullName>
+                <default>false</default>
+                <label>Query Raised</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

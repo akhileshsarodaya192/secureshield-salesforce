@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Health Platinum 18-30 East</label>
+    <protected>false</protected>
+    <values>
+        <field>Additional_Member_Loading__c</field>
+        <value xsi:type="xsd:double">30.0</value>
+    </values>
+    <values>
+        <field>Base_Rate__c</field>
+        <value xsi:type="xsd:double">11000.0</value>
+    </values>
+    <values>
+        <field>Max_Age__c</field>
+        <value xsi:type="xsd:double">30.0</value>
+    </values>
+    <values>
+        <field>Min_Age__c</field>
+        <value xsi:type="xsd:double">18.0</value>
+    </values>
+    <values>
+        <field>Plan_Tier__c</field>
+        <value xsi:type="xsd:string">Platinum</value>
+    </values>
+    <values>
+        <field>Policy_Type__c</field>
+        <value xsi:type="xsd:string">Health</value>
+    </values>
+    <values>
+        <field>Region__c</field>
+        <value xsi:type="xsd:string">East</value>
+    </values>
+    <values>
+        <field>Risk_Multiplier__c</field>
+        <value xsi:type="xsd:double">0.9</value>
+    </values>
+    <values>
+        <field>Sum_Insured__c</field>
+        <value xsi:type="xsd:double">1000000.0</value>
+    </values>
+</CustomMetadata>
