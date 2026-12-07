@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Quote_Required_For_Closed_Won</fullName>
+    <active>true</active>
+    <description>An Opportunity cannot be Closed Won until a Quote created with the Quote Builder is syncing to it</description>
+    <errorConditionFormula>AND(
+    ISPICKVAL(StageName, &apos;Closed Won&apos;),
+    OR(ISNEW(), ISCHANGED(StageName)),
+    ISBLANK(SyncedQuoteId)
+)</errorConditionFormula>
+    <errorMessage>Create a quote with Get Quote before moving this Opportunity to Closed Won.</errorMessage>
+</ValidationRule>

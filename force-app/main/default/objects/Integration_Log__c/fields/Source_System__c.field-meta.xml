@@ -45,6 +45,11 @@
                 <default>false</default>
                 <label>Batch Job</label>
             </value>
+            <value>
+                <fullName>Fraud Service</fullName>
+                <default>false</default>
+                <label>Fraud Service</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

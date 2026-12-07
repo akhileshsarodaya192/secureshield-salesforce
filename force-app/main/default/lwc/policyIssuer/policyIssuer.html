@@ -1,0 +1,173 @@
+<template>
+    <lightning-quick-action-panel header="Issue Health Policy">
+        <div class="slds-p-around_medium">
+            <lightning-spinner lwc:if={isLoading} alternative-text="Processing" size="small"></lightning-spinner>
+
+            <div lwc:if={error} class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_medium" role="alert">
+                {error}
+            </div>
+
+            <div lwc:if={context}>
+                <div lwc:if={context.blockedReason} class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_medium" role="alert">
+                    {context.blockedReason}
+                </div>
+
+                <template lwc:else>
+                    <!-- Accepted Quote Summary -->
+                    <div class="slds-box slds-theme_shade slds-m-bottom_medium">
+                        <h3 class="slds-text-heading_small slds-m-bottom_x-small">
+                            Quote Summary ({context.quoteNumber})
+                        </h3>
+                        <dl class="slds-list_horizontal slds-wrap">
+                            <dt class="slds-item_label slds-text-color_weak slds-truncate">Plan & Cover</dt>
+                            <dd class="slds-item_detail">{context.planTier} — {context.coverType} ({context.region})</dd>
+                            <dt class="slds-item_label slds-text-color_weak slds-truncate">Sum Insured</dt>
+                            <dd class="slds-item_detail">
+                                <lightning-formatted-number value={context.sumInsured} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                            </dd>
+                            <dt class="slds-item_label slds-text-color_weak slds-truncate">Annual Premium</dt>
+                            <dd class="slds-item_detail">
+                                <lightning-formatted-number value={context.premium} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                            </dd>
+                            <dt class="slds-item_label slds-text-color_weak slds-truncate">Members / Eldest Age</dt>
+                            <dd class="slds-item_detail">{context.requiredMembers} member(s), eldest age {context.eldestAge}</dd>
+                        </dl>
+                    </div>
+
+                    <!-- Policy Terms -->
+                    <div class="slds-grid slds-wrap slds-gutters_small slds-m-bottom_medium">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <lightning-input
+                                type="date"
+                                label="Policy Start Date"
+                                value={startDate}
+                                min={today}
+                                onchange={handleStartDateChange}
+                                required>
+                            </lightning-input>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <lightning-combobox
+                                label="Payment Frequency"
+                                value={paymentFrequency}
+                                options={context.paymentFrequencies}
+                                onchange={handleFrequencyChange}
+                                required>
+                            </lightning-combobox>
+                        </div>
+                    </div>
+
+                    <!-- Insured Members -->
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">
+                        Insured Members ({context.requiredMembers} Required)
+                    </h3>
+
+                    <template for:each={members} for:item="member" for:index="idx">
+                        <div key={member.key} class="slds-box slds-m-bottom_small">
+                            <div class="slds-grid slds-grid_align-spread slds-m-bottom_x-small">
+                                <span class="slds-text-title_bold">Member {member.number}</span>
+                                <lightning-input
+                                    type="checkbox"
+                                    label="Primary Insured"
+                                    checked={member.isPrimary}
+                                    data-index={idx}
+                                    data-field="isPrimary"
+                                    onchange={handleMemberCheckbox}>
+                                </lightning-input>
+                            </div>
+
+                            <div class="slds-grid slds-wrap slds-gutters_small">
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                    <lightning-input
+                                        label="Full Name"
+                                        value={member.memberName}
+                                        data-index={idx}
+                                        data-field="memberName"
+                                        onchange={handleMemberChange}
+                                        required>
+                                    </lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                    <lightning-combobox
+                                        label="Relationship"
+                                        value={member.relationship}
+                                        options={context.relationships}
+                                        data-index={idx}
+                                        data-field="relationship"
+                                        onchange={handleMemberChange}
+                                        required>
+                                    </lightning-combobox>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                    <lightning-input
+                                        type="date"
+                                        label="Date of Birth"
+                                        value={member.dateOfBirth}
+                                        max={today}
+                                        data-index={idx}
+                                        data-field="dateOfBirth"
+                                        onchange={handleMemberChange}
+                                        required>
+                                    </lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                                    <lightning-combobox
+                                        label="Gender"
+                                        value={member.gender}
+                                        options={context.genders}
+                                        data-index={idx}
+                                        data-field="gender"
+                                        onchange={handleMemberChange}
+                                        required>
+                                    </lightning-combobox>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-top_x-small">
+                                    <lightning-input
+                                        type="checkbox"
+                                        label="Smoker"
+                                        checked={member.isSmoker}
+                                        data-index={idx}
+                                        data-field="isSmoker"
+                                        onchange={handleMemberCheckbox}>
+                                    </lightning-input>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-top_x-small">
+                                    <lightning-input
+                                        type="checkbox"
+                                        label="Has Pre-Existing Condition"
+                                        checked={member.hasPreExistingCondition}
+                                        data-index={idx}
+                                        data-field="hasPreExistingCondition"
+                                        onchange={handleMemberCheckbox}>
+                                    </lightning-input>
+                                </div>
+                                <div lwc:if={member.hasPreExistingCondition} class="slds-col slds-size_1-of-1">
+                                    <lightning-input
+                                        label="Pre-Existing Condition Details"
+                                        value={member.preExistingConditions}
+                                        data-index={idx}
+                                        data-field="preExistingConditions"
+                                        onchange={handleMemberChange}
+                                        required>
+                                    </lightning-input>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </template>
+            </div>
+        </div>
+
+        <div slot="footer">
+            <lightning-button label="Cancel" onclick={handleCancel}></lightning-button>
+            <lightning-button
+                lwc:if={canIssue}
+                class="slds-m-left_x-small"
+                variant="brand"
+                label="Issue Policy"
+                onclick={handleIssue}
+                disabled={isLoading}>
+            </lightning-button>
+        </div>
+    </lightning-quick-action-panel>
+</template>

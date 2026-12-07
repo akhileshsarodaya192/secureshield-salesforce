@@ -1,0 +1,106 @@
+<template>
+    <lightning-card title="Health Premium Quote" icon-name="standard:quotes">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <lightning-spinner lwc:if={isLoading} alternative-text="Calculating" size="small"></lightning-spinner>
+
+            <div lwc:if={error} class="slds-text-color_error slds-m-bottom_small" role="alert">{error}</div>
+
+            <div class="slds-grid slds-wrap slds-gutters_small">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-combobox
+                        label="Plan"
+                        data-field="planTier"
+                        options={planTierOptions}
+                        value={planTier}
+                        placeholder="Select a plan"
+                        onchange={handleChange}
+                        required>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-combobox
+                        label="Cover type"
+                        data-field="coverType"
+                        options={coverTypeOptions}
+                        value={coverType}
+                        placeholder="Select a cover type"
+                        onchange={handleChange}
+                        required>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-combobox
+                        label="Region"
+                        data-field="region"
+                        options={regionOptions}
+                        value={region}
+                        placeholder="Select a region"
+                        onchange={handleChange}
+                        required>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-input
+                        type="number"
+                        label={ageLabel}
+                        data-field="eldestAge"
+                        min="18"
+                        max="75"
+                        step="1"
+                        value={eldestAge}
+                        message-when-range-overflow="The rate card covers ages up to 75"
+                        message-when-range-underflow="The rate card starts at age 18"
+                        onchange={handleChange}
+                        required>
+                    </lightning-input>
+                </div>
+                <div lwc:if={isFloater} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-input
+                        type="number"
+                        label="Number of members"
+                        data-field="memberCount"
+                        min="2"
+                        max="6"
+                        step="1"
+                        value={memberCount}
+                        onchange={handleChange}
+                        required>
+                    </lightning-input>
+                </div>
+            </div>
+
+            <div class="slds-m-top_medium">
+                <lightning-button variant="brand" label="Get quote" onclick={handleGetQuote} disabled={isLoading}></lightning-button>
+                <lightning-button class="slds-m-left_x-small" label="Clear" onclick={handleClear}></lightning-button>
+                <lightning-button lwc:if={canSave} class="slds-m-left_x-small" variant="success" label="Save quote" onclick={handleSaveQuote} disabled={isLoading}></lightning-button>
+            </div>
+
+            <div lwc:if={quote} class="slds-box slds-m-top_medium">
+                <p class="slds-text-title">Annual premium</p>
+                <p class="slds-text-heading_large">
+                    <lightning-formatted-number value={quote.premium} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                </p>
+                <p class="slds-text-color_weak">
+                    About
+                    <lightning-formatted-number value={monthlyPremium} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                    a month
+                </p>
+
+                <dl class="slds-list_horizontal slds-wrap slds-m-top_small">
+                    <dt class="slds-item_label slds-text-color_weak slds-truncate">Sum insured</dt>
+                    <dd class="slds-item_detail">
+                        <lightning-formatted-number value={quote.sumInsured} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                    </dd>
+                    <dt class="slds-item_label slds-text-color_weak slds-truncate">Base rate</dt>
+                    <dd class="slds-item_detail">
+                        <lightning-formatted-number value={quote.baseRate} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                    </dd>
+                    <dt class="slds-item_label slds-text-color_weak slds-truncate">Region multiplier</dt>
+                    <dd class="slds-item_detail">x {quote.regionMultiplier}</dd>
+                    <dt class="slds-item_label slds-text-color_weak slds-truncate">Extra member loading</dt>
+                    <dd class="slds-item_detail">{quote.memberLoadingPercent}%</dd>
+                </dl>
+            </div>
+        </div>
+    </lightning-card>
+</template>

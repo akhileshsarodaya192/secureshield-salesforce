@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Bypass_Quote_Trigger__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Tick to stop the Quote trigger from closing Opportunities, for example during data loads</description>
+    <externalId>false</externalId>
+    <label>Bypass Quote Trigger</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
