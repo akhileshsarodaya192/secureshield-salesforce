@@ -3,19 +3,8 @@
     <apiVersion>68.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>Policy Issuer</masterLabel>
-    <description>Collects insured members and issues an Active Health Policy from a Closed Won Opportunity</description>
+    <description>Collects insured members and creates a Draft Health Policy from a Closed Won Opportunity</description>
     <targets>
         <target>lightning__RecordAction</target>
-        <target>lightning__RecordPage</target>
     </targets>
-    <targetConfigs>
-        <targetConfig targets="lightning__RecordAction">
-            <actionType>ScreenAction</actionType>
-        </targetConfig>
-        <targetConfig targets="lightning__RecordPage">
-            <objects>
-                <object>Opportunity</object>
-            </objects>
-        </targetConfig>
-    </targetConfigs>
 </LightningComponentBundle>

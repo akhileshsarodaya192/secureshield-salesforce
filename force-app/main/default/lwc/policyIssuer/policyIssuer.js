@@ -27,7 +27,9 @@ export default class PolicyIssuer extends NavigationMixin(LightningElement) {
     }
 
     get today() {
-        return new Date().toISOString().split('T')[0];
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     }
 
     get canIssue() {
@@ -139,8 +141,8 @@ export default class PolicyIssuer extends NavigationMixin(LightningElement) {
 
             this.dispatchEvent(
                 new ShowToastEvent({
-                    title: 'Policy Issued',
-                    message: `Policy ${result.policyNumber} is now Active with ${result.memberCount} member(s).`,
+                    title: 'Policy Created - Draft',
+                    message: `Policy ${result.policyNumber} created in ${result.status} status with ${result.memberCount} member(s). Record Installment #1 payment to activate.`,
                     variant: 'success'
                 })
             );

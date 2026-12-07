@@ -58,6 +58,7 @@ public with sharing class PolicyIssuanceService {
     public class IssueResult {
         @AuraEnabled public Id policyId;
         @AuraEnabled public String policyNumber;
+        @AuraEnabled public String status;
         @AuraEnabled public Integer memberCount;
         @AuraEnabled public Decimal firstPaymentAmount;
         @AuraEnabled public Date firstPaymentDueDate;
@@ -120,7 +121,7 @@ public with sharing class PolicyIssuanceService {
 
         Savepoint sp = Database.setSavepoint();
         try {
-            // Draft first: the members need a policy to belong to
+            // Policy remains in Draft until the initial upfront instalment is paid
             Policy__c policy = new Policy__c(
                 Policy_Number__c = newPolicyNumber(),
                 Account__c = source.opp.AccountId,
@@ -177,12 +178,10 @@ public with sharing class PolicyIssuanceService {
                 Status__c = PAYMENT_DUE
             );
 
-            // Last, so the member rules on Active see the members saved above
-            update new Policy__c(Id = policy.Id, Status__c = STATUS_ACTIVE);
-
             IssueResult result = new IssueResult();
             result.policyId = policy.Id;
             result.policyNumber = policy.Policy_Number__c;
+            result.status = STATUS_DRAFT;
             result.memberCount = parties.size();
             result.firstPaymentAmount = firstAmount;
             result.firstPaymentDueDate = start;

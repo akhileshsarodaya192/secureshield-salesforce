@@ -1,0 +1,84 @@
+<template>
+    <lightning-card title="Payment Schedule" icon-name="standard:partner_fund_allocation">
+        <lightning-button
+            slot="actions"
+            variant="brand"
+            label="Record Payment"
+            onclick={handleOpen}
+            disabled={payDisabled}>
+        </lightning-button>
+
+        <div class="slds-p-horizontal_medium">
+            <div lwc:if={error} class="slds-notify slds-notify_alert slds-alert_error" role="alert">{error}</div>
+
+            <template lwc:if={schedule}>
+                <div lwc:if={schedule.message} class="slds-text-color_weak slds-m-bottom_small">{schedule.message}</div>
+
+                <template lwc:if={hasRows}>
+                    <div class="slds-m-bottom_small">
+                        <div class="slds-grid slds-grid_align-spread slds-m-bottom_xx-small">
+                            <span>{progressLabel}</span>
+                            <span>
+                                Paid
+                                <lightning-formatted-number value={schedule.paidAmount} format-style="currency" currency-code="INR"></lightning-formatted-number>
+                                of
+                                <lightning-formatted-number value={schedule.annualPremium} format-style="currency" currency-code="INR"></lightning-formatted-number>
+                            </span>
+                        </div>
+                        <lightning-progress-bar value={progressPercent} size="medium"></lightning-progress-bar>
+                    </div>
+
+                    <lightning-datatable
+                        key-field="paymentId"
+                        data={schedule.rows}
+                        columns={columns}
+                        hide-checkbox-column
+                        resize-column-disabled>
+                    </lightning-datatable>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+
+    <template lwc:if={showModal}>
+        <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="payment-modal-heading" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <div class="slds-modal__header">
+                    <h2 id="payment-modal-heading" class="slds-modal__title slds-hyphenate">Record Payment - {nextTitle}</h2>
+                </div>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <lightning-spinner lwc:if={isSaving} alternative-text="Saving" size="small"></lightning-spinner>
+                    <div lwc:if={modalError} class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">{modalError}</div>
+
+                    <p class="slds-m-bottom_small">
+                        Amount payable:
+                        <strong>
+                            <lightning-formatted-number value={nextAmount} format-style="currency" currency-code="INR"></lightning-formatted-number>
+                        </strong>
+                        <span lwc:if={hasLateFee} class="slds-text-color_error"> (includes a late fee)</span>
+                    </p>
+
+                    <lightning-combobox
+                        label="Payment Method"
+                        value={paymentMethod}
+                        options={schedule.methods}
+                        onchange={handleMethodChange}
+                        required>
+                    </lightning-combobox>
+                    <lightning-input
+                        label="Reference Number"
+                        value={reference}
+                        field-level-help={referenceHelp}
+                        onchange={handleReferenceChange}
+                        required={referenceRequired}>
+                    </lightning-input>
+                </div>
+                <div class="slds-modal__footer">
+                    <lightning-button label="Cancel" onclick={handleClose} disabled={isSaving}></lightning-button>
+                    <lightning-button class="slds-m-left_x-small" variant="brand" label="Confirm Payment" onclick={handleConfirm} disabled={isSaving}></lightning-button>
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

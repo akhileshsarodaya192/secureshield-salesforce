@@ -81,7 +81,7 @@ private class PolicyIssuanceServiceTest {
     }
 
     @IsTest
-    static void individualPolicyIsIssuedActive() {
+    static void individualPolicyIsIssuedDraftUntilPaid() {
         Opportunity opp = quotedOpportunity('Individual', null, true);
         Date start = Date.today().addDays(5);
 
@@ -95,7 +95,8 @@ private class PolicyIssuanceServiceTest {
                    End_Date__c, Policy_Number__c, Agent__c
             FROM Policy__c WHERE Id = :result.policyId
         ];
-        Assert.areEqual('Active', policy.Status__c);
+        Assert.areEqual('Draft', policy.Status__c);
+        Assert.areEqual('Draft', result.status);
         Assert.areEqual(opp.AccountId, policy.Account__c);
         Assert.areEqual(opp.Id, policy.Opportunity__c);
         Assert.isNotNull(policy.Quote__c);
@@ -138,7 +139,8 @@ private class PolicyIssuanceServiceTest {
         PolicyIssuanceService.IssueResult result = PolicyIssuanceService.issue(opp.Id, null, null, threeMembers());
 
         Policy__c policy = [SELECT Status__c, Annual_Premium__c, Members_Count__c FROM Policy__c WHERE Id = :result.policyId];
-        Assert.areEqual('Active', policy.Status__c);
+        Assert.areEqual('Draft', policy.Status__c);
+        Assert.areEqual('Draft', result.status);
         Assert.areEqual(17280, policy.Annual_Premium__c);
         Assert.areEqual(3, policy.Members_Count__c);
         Assert.areEqual(3, result.memberCount);
