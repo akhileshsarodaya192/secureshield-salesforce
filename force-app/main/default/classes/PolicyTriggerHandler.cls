@@ -34,6 +34,17 @@ public with sharing class PolicyTriggerHandler extends TriggerHandler {
     protected override void afterUpdate() {
         PolicyService.recalculateAccountTotals(
             PolicyService.collectAccountIds(newPolicies, oldMap));
+
+        Set<Id> newlyCancelled = new Set<Id>();
+        for (Policy__c p : newPolicies) {
+            Policy__c old = oldMap.get(p.Id);
+            if (p.Status__c == PolicyService.STATUS_CANCELLED && old.Status__c != PolicyService.STATUS_CANCELLED) {
+                newlyCancelled.add(p.Id);
+            }
+        }
+        if (!newlyCancelled.isEmpty()) {
+            CommissionService.clawbackForCancelledPolicies(newlyCancelled, 'Policy cancelled');
+        }
     }
 
     protected override void afterDelete() {

@@ -108,6 +108,17 @@ public class TestDataFactory {
 
     // Policies must already be inserted
     public static List<Claim__c> createClaims(List<Policy__c> policies, Boolean doInsert) {
+        List<Policy__c> toActivate = new List<Policy__c>();
+        for (Policy__c p : policies) {
+            if (p.Id != null && p.Status__c != PolicyService.STATUS_ACTIVE) {
+                p.Status__c = PolicyService.STATUS_ACTIVE;
+                toActivate.add(new Policy__c(Id = p.Id, Status__c = PolicyService.STATUS_ACTIVE));
+            }
+        }
+        if (!toActivate.isEmpty()) {
+            update toActivate;
+        }
+
         List<Claim__c> claims = new List<Claim__c>();
         for (Policy__c p : policies) {
             claims.add(new Claim__c(

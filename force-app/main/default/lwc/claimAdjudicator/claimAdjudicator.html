@@ -1,0 +1,81 @@
+<template>
+    <lightning-card title="Claims Adjudication & Settlement" icon-name="standard:case">
+        <template lwc:if={hasData}>
+            <div class="slds-p-around_medium">
+                <template lwc:if={isHighFraud}>
+                    <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_small" role="alert">
+                        <span>High Fraud Score ({claim.Fraud_Score__c}/100) — Senior Adjuster override required to approve.</span>
+                    </div>
+                </template>
+
+                <div class="slds-grid slds-wrap slds-gutters_small slds-m-bottom_medium">
+                    <div class="slds-col slds-size_1-of-3">
+                        <p class="slds-text-title_caps">Claimed</p>
+                        <p class="slds-text-heading_small">
+                            <lightning-formatted-number value={claim.Claimed_Amount__c} format-style="currency" currency-code="INR"></lightning-formatted-number>
+                        </p>
+                    </div>
+                    <div class="slds-col slds-size_1-of-3">
+                        <p class="slds-text-title_caps">Recommended Net</p>
+                        <p class="slds-text-heading_small">
+                            <lightning-formatted-number value={summary.recommendedAmount} format-style="currency" currency-code="INR"></lightning-formatted-number>
+                        </p>
+                    </div>
+                    <div class="slds-col slds-size_1-of-3">
+                        <p class="slds-text-title_caps">Remaining Sum Insured</p>
+                        <p class="slds-text-heading_small">
+                            <lightning-formatted-number value={claim.Policy__r.Remaining_Sum_Insured__c} format-style="currency" currency-code="INR"></lightning-formatted-number>
+                        </p>
+                    </div>
+                </div>
+
+                <template lwc:if={canAdjudicate}>
+                    <lightning-input
+                        type="number"
+                        step="0.01"
+                        label="Approved Payable Amount"
+                        value={approvedAmount}
+                        onchange={handleAmountChange}
+                        class="slds-m-bottom_small">
+                    </lightning-input>
+
+                    <lightning-combobox
+                        label="Rejection Reason (Required if Rejecting)"
+                        value={rejectionReason}
+                        placeholder="Select reason..."
+                        options={rejectionOptions}
+                        onchange={handleReasonChange}
+                        class="slds-m-bottom_small">
+                    </lightning-combobox>
+
+                    <template lwc:if={isHighFraud}>
+                        <lightning-input
+                            type="checkbox"
+                            label="Senior Adjuster Fraud Override"
+                            checked={seniorOverride}
+                            onchange={handleOverrideChange}
+                            class="slds-m-bottom_small">
+                        </lightning-input>
+                    </template>
+
+                    <div class="slds-button-group slds-m-top_small" role="group">
+                        <lightning-button variant="brand" label="Approve Claim" onclick={handleApprove} disabled={isBusy}></lightning-button>
+                        <lightning-button variant="neutral" label="Raise Query" onclick={handleQuery} disabled={isBusy}></lightning-button>
+                        <lightning-button variant="destructive-text" label="Reject Claim" onclick={handleReject} disabled={isBusy}></lightning-button>
+                    </div>
+                </template>
+
+                <template lwc:if={canSettle}>
+                    <div class="slds-m-top_medium slds-border_top slds-pt_small">
+                        <lightning-button
+                            variant="success"
+                            label="Settle & Mark Paid"
+                            onclick={handleSettle}
+                            disabled={isBusy}>
+                        </lightning-button>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </lightning-card>
+</template>

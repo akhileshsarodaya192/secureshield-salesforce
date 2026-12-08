@@ -124,6 +124,15 @@ public without sharing class PaymentTriggerHandler extends TriggerHandler {
                 }
             }
         }
+
+        // Calculate agent commissions for payments that succeeded without policy errors
+        List<Premium_Payment__c> validPayments = new List<Premium_Payment__c>();
+        for (Premium_Payment__c payment : justPaid) {
+            if (!payment.hasErrors()) {
+                validPayments.add(payment);
+            }
+        }
+        CommissionService.createForPaidPayments(validPayments);
     }
 
     private Boolean becamePaid(Premium_Payment__c payment) {
