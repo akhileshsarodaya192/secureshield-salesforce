@@ -1,16 +1,17 @@
 import { LightningElement, api, wire } from 'lwc';
+import { NavigationMixin } from 'lightning/navigation';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { CloseActionScreenEvent } from 'lightning/actions';
 import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+import { RefreshEvent } from 'lightning/refresh';
 import getOptions from '@salesforce/apex/QuoteController.getOptions';
 import getQuote from '@salesforce/apex/QuoteController.getQuote';
 import saveQuote from '@salesforce/apex/QuoteController.saveQuote';
-import { RefreshEvent } from 'lightning/refresh';
 
 const FLOATER = 'Family Floater';
 const OPPORTUNITY_PREFIX = '006';
 
-export default class QuoteBuilder extends LightningElement {
+export default class QuoteBuilder extends NavigationMixin(LightningElement) {
     // Filled in automatically on a record page or in a quick action
     @api recordId;
 
@@ -101,16 +102,11 @@ export default class QuoteBuilder extends LightningElement {
                 region: this.region,
                 memberCount: this.isFloater ? Number(this.memberCount) : null
             });
-            await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
-            this.dispatchEvent(
-                new ShowToastEvent({
-                    title: 'Quote saved',
-                    message: 'The quote is now on the Opportunity.',
-                    variant: 'success'
-                })
-            );
+
+            // Refresh Opportunity LDS cache and Lightning view
             await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
             this.dispatchEvent(new RefreshEvent());
+
             this.dispatchEvent(
                 new ShowToastEvent({
                     title: 'Quote created',
@@ -119,8 +115,21 @@ export default class QuoteBuilder extends LightningElement {
                 })
             );
 
-            // Closes the pop-up when opened as a button; does nothing on a page
+            // Closes the pop-up when opened as a Quick Action; no-op on a record page
             this.dispatchEvent(new CloseActionScreenEvent());
+
+            // Navigate to the newly created Quote record
+            const createdQuoteId = this.quote?.quoteId || this.quote?.Id;
+            if (createdQuoteId) {
+                this[NavigationMixin.Navigate]({
+                    type: 'standard__recordPage',
+                    attributes: {
+                        recordId: createdQuoteId,
+                        objectApiName: 'Quote',
+                        actionName: 'view'
+                    }
+                });
+            }
         } catch (e) {
             this.error = this.reduceError(e);
         } finally {
