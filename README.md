@@ -6,7 +6,6 @@ SecureShield is a full-lifecycle health insurance administration, underwriting, 
 
 ## End-to-End Business Lifecycle
 
-```text
 Account (Customer / Partner Hospital) & Opportunity
        │
        ▼  [quoteBuilder LWC + QuoteController + PremiumCalculator + Premium_Rate__mdt]
