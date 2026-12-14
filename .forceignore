@@ -12,3 +12,8 @@ package.xml
 **/__tests__/**
 
 node_modules/
+
+# Active Agentforce BotVersions cannot be overwritten while active
+**/bots/**/v*.botVersion-meta.xml
+# Default org LiveChatTranscript layouts
+**/layouts/LiveChatTranscript*.layout-meta.xml
