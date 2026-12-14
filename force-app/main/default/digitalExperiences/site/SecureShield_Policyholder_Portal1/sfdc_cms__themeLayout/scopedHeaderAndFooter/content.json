@@ -24,6 +24,16 @@
             "sectionVerticalAlign" : "flex-start"
           },
           "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "heroSubtitle" : "Calculate instant quotes, verify and renew policies with No-Claim Bonus, and get 24/7 assistance from our AI Policyholder Assistant.",
+                "heroTitle" : "Comprehensive Health Protection, Simplified.",
+                "supportPhone" : "1800-120-SHIELD (24x7 Cashless Desk)"
+              },
+              "definition" : "c:portalLanding",
+              "id" : "16362e3a-10bf-4224-8310-b3bdeecf3b24",
+              "type" : "component"
+            } ],
             "id" : "5b56a27c-7b1e-4df4-b4e5-1a5f077d0412",
             "name" : "headerSection",
             "title" : "Theme Header",

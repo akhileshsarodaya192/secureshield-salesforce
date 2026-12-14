@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>SecureShield Portal Landing</masterLabel>
+    <description>Hero banner, health plan tiers, and self-service portal UI for SecureShield Policyholder Portal.</description>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default">
+            <property name="heroTitle" type="String" default="Comprehensive Health Protection, Simplified." label="Hero Headline" />
+            <property name="heroSubtitle" type="String" default="Calculate instant quotes, verify and renew policies with No-Claim Bonus, and get 24/7 assistance from our AI Policyholder Assistant." label="Hero Subtitle" />
+            <property name="supportPhone" type="String" default="1800-120-SHIELD (24x7 Cashless Desk)" label="Support Helpline" />
+        </targetConfig>
+    </targetConfigs>    
+</LightningComponentBundle>

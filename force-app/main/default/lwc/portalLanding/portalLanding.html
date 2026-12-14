@@ -1,0 +1,181 @@
+<template>
+    <div class="portal-shell">
+        <!-- Top Navigation Bar -->
+        <header class="portal-nav">
+            <div class="portal-container nav-inner">
+                <div class="brand">
+                    <span class="brand-mark">
+                        <lightning-icon icon-name="utility:shield" size="small" variant="inverse"></lightning-icon>
+                    </span>
+                    <div>
+                        <span class="brand-name">SecureShield</span>
+                        <span class="brand-sub">Health Insurance</span>
+                    </div>
+                </div>
+                <div class="nav-actions">
+                    <span class="helpline-pill">
+                        <lightning-icon icon-name="utility:call" size="xx-small"></lightning-icon>
+                        <span>{supportPhone}</span>
+                    </span>
+                    <button class="btn-primary btn-sm" onclick={handleLaunchChat}>
+                        Chat with Assistant
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="portal-container hero-grid">
+                <div class="hero-copy">
+                    <span class="eyebrow">24/7 AI-POWERED POLICYHOLDER PORTAL</span>
+                    <h1 class="hero-title">{heroTitle}</h1>
+                    <p class="hero-subtitle">{heroSubtitle}</p>
+                    <div class="hero-cta-group">
+                        <button class="btn-primary" onclick={handleLaunchChat}>
+                            Get Instant Quote in Chat
+                        </button>
+                        <button class="btn-secondary" onclick={handleScrollToPlans}>
+                            Explore Health Plans
+                        </button>
+                    </div>
+                    <template if:true={chatNotice}>
+                        <div class="chat-toast" role="status">
+                            <lightning-icon icon-name="utility:chat" size="x-small"></lightning-icon>
+                            <span>{chatNotice}</span>
+                        </div>
+                    </template>
+                    <div class="trust-metrics">
+                        <div class="metric">
+                            <strong>4,500+</strong>
+                            <span>Network Hospitals</span>
+                        </div>
+                        <div class="metric-divider"></div>
+                        <div class="metric">
+                            <strong>10% NCB</strong>
+                            <span>Claim-Free Bonus</span>
+                        </div>
+                        <div class="metric-divider"></div>
+                        <div class="metric">
+                            <strong> 60 Min</strong>
+                            <span>Cashless Pre-Auth</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-card">
+                    <div class="assistant-preview">
+                        <div class="assistant-header">
+                            <span class="status-dot"></span>
+                            <div>
+                                <strong>SecureShield Policyholder Assistant</strong>
+                                <p>Online • Instant Quotes & Policy Renewals</p>
+                            </div>
+                        </div>
+                        <div class="chat-bubble chat-bubble--bot">
+                            Hi! I can calculate a customized health quote or verify and renew your policy right now. Try asking:
+                        </div>
+                        <button
+                            class="sample-prompt"
+                            data-prompt="Calculate a Gold Family Floater quote for 3 members with eldest age 42 in North."
+                            onclick={handleLaunchChat}
+                        >
+                            "Calculate a Gold Family Floater quote for 3 members with eldest age 42 in North."
+                        </button>
+                        <button
+                            class="sample-prompt"
+                            data-prompt="I want to renew policy POL-000007."
+                            onclick={handleLaunchChat}
+                        >
+                            "I want to renew policy POL-000007."
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Self-Service Capabilities -->
+        <section class="services-section">
+            <div class="portal-container">
+                <div class="section-heading">
+                    <h2>Everything You Need in One Portal</h2>
+                    <p>Backed by automated underwriting, transparent installment schedules, and real-time AI support.</p>
+                </div>
+                <div class="services-grid">
+                    <template for:each={services} for:item="svc">
+                        <div key={svc.id} class="service-card">
+                            <div class="service-icon">
+                                <lightning-icon icon-name={svc.icon} size="small"></lightning-icon>
+                            </div>
+                            <h3>{svc.title}</h3>
+                            <p>{svc.description}</p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </section>
+
+        <!-- Health Plan Tiers -->
+        <section class="plans-section" data-id="plans-section">
+            <div class="portal-container">
+                <div class="section-heading">
+                    <h2>Compare SecureShield Health Plans</h2>
+                    <p>Switch between Individual and Family Floater coverage to preview indicative annual rates.</p>
+                    <div class="cover-toggle" role="group" aria-label="Cover Type">
+                        <button class={individualBtnClass} onclick={handleSelectIndividual}>
+                            Individual Cover
+                        </button>
+                        <button class={floaterBtnClass} onclick={handleSelectFloater}>
+                            Family Floater
+                        </button>
+                    </div>
+                </div>
+
+                <div class="plans-grid">
+                    <template for:each={plans} for:item="plan">
+                        <div key={plan.id} class={plan.cardClass}>
+                            <div class="plan-top">
+                                <span class="plan-badge">{plan.badge}</span>
+                                <h3>{plan.tier}</h3>
+                                <div class="plan-sum">
+                                    <span>Sum Insured</span>
+                                    <strong>{plan.sumInsured}</strong>
+                                </div>
+                                <div class="plan-price">
+                                    <span>Indicative from</span>
+                                    <strong>{plan.startingPrice}</strong>
+                                </div>
+                            </div>
+                            <ul class="plan-features">
+                                <template for:each={plan.features} for:item="feat">
+                                    <li key={feat}>
+                                        <lightning-icon icon-name="utility:check" size="xx-small"></lightning-icon>
+                                        <span>{feat}</span>
+                                    </li>
+                                </template>
+                            </ul>
+                            <button
+                                class="btn-plan"
+                                data-prompt={plan.prompt}
+                                onclick={handleLaunchChat}
+                            >
+                                Get Exact Quote
+                            </button>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="portal-footer">
+            <div class="portal-container footer-inner">
+                <div>
+                    <strong>SecureShield Insurance</strong>
+                    <p>IRDAI-compliant digital health coverage • Automated Underwriting & Claims</p>
+                </div>
+                <p class="footer-note">Need help? Click the chat icon in the bottom-right corner anytime.</p>
+            </div>
+        </footer>
+    </div>
+</template>
