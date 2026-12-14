@@ -1,0 +1,41 @@
+<template>
+    <lightning-card title={title} icon-name="standard:currency">
+        <div class="slds-var-p-horizontal_medium">
+            <template if:true={error}>
+                <p class="slds-text-color_error">{error}</p>
+            </template>
+            <template if:true={summary}>
+                <div class="slds-grid slds-wrap slds-gutters_small slds-var-m-bottom_medium">
+                    <template for:each={tiles} for:item="tile">
+                        <div key={tile.label} class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4 slds-var-m-bottom_x-small">
+                            <div class="slds-box slds-box_x-small">
+                                <p class="slds-text-title">{tile.label}</p>
+                                <p class="slds-text-heading_small">
+                                    <lightning-formatted-number value={tile.value} format-style="currency" currency-code="INR"></lightning-formatted-number>
+                                </p>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                <template if:true={hasMonths}>
+                    <p class="slds-text-title slds-var-m-bottom_xx-small">By month (excluding clawbacks)</p>
+                    <ul class="slds-var-m-bottom_medium">
+                        <template for:each={months} for:item="month">
+                            <li key={month.key} class="slds-var-p-vertical_xxx-small">
+                                <lightning-formatted-date-time value={month.monthStart} month="short" year="numeric" time-zone="UTC"></lightning-formatted-date-time>:
+                                <lightning-formatted-number value={month.amount} format-style="currency" currency-code="INR"></lightning-formatted-number>
+                                ({month.count})
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+                <template if:true={hasRows}>
+                    <lightning-datatable key-field="id" data={rows} columns={columns} hide-checkbox-column onrowaction={handleRowAction}></lightning-datatable>
+                </template>
+                <template if:false={hasRows}>
+                    <p class="slds-text-color_weak slds-var-p-bottom_medium">No commission yet. It is created when a premium instalment is paid.</p>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>

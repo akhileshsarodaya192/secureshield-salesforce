@@ -1,0 +1,37 @@
+<template>
+    <lightning-quick-action-panel header="Renew Policy">
+        <template if:true={isLoading}>
+            <div class="slds-p-around_large slds-align_absolute-center">
+                <lightning-spinner alternative-text="Renewing policy..." size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <template if:true={error}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_medium" role="alert">
+                    <span>{error}</span>
+                </div>
+            </template>
+
+            <p class="slds-text-body_regular slds-m-bottom_small">
+                Generate a 1-year renewal policy with continuous coverage (0-day waiting period),
+                cloned insured members, updated No-Claim Bonus, and Installment #1 ready for payment.
+            </p>
+        </template>
+
+        <div slot="footer">
+            <lightning-button
+                label="Cancel"
+                onclick={handleCancel}
+                disabled={isLoading}
+                class="slds-m-right_x-small">
+            </lightning-button>
+            <lightning-button
+                variant="brand"
+                label="Confirm & Renew Policy"
+                onclick={handleRenew}
+                disabled={isLoading}>
+            </lightning-button>
+        </div>
+    </lightning-quick-action-panel>
+</template>

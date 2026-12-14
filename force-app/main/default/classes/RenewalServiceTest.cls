@@ -111,11 +111,11 @@ private class RenewalServiceTest {
      Test.stopTest();
      Assert.isNotNull(jobId);
 
-     try {
+    try {
          RenewalService.renewPolicy(null);
-         Assert.fail('Expected RenewalException');
-     } catch (RenewalService.RenewalException e) {
+         Assert.fail('Expected an error');
+     } catch (AuraHandledException e) {
          Assert.areEqual('Renewal tracker not found.', e.getMessage());
      }
- }
+    }
 }
