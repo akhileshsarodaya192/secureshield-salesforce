@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#0070D2</headerColor>
+        <logo>Gemini_Generated_Image_4qz7w14qz7w1</logo>
+        <logoVersion>1</logoVersion>
+        <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
+    </brand>
+    <description>Health and Motor Insurance App</description>
+    <formFactors>Small</formFactors>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>SecureShield</label>
+    <navType>Standard</navType>
+    <tabs>standard-Account</tabs>
+    <tabs>standard-Lead</tabs>
+    <tabs>standard-Contact</tabs>
+    <tabs>standard-Opportunity</tabs>
+    <tabs>standard-Case</tabs>
+    <tabs>Policy__c</tabs>
+    <tabs>Coverage__c</tabs>
+    <tabs>Claim__c</tabs>
+    <tabs>Premium_Payment__c</tabs>
+    <tabs>Agent_Commission__c</tabs>
+    <tabs>Renewal_Tracker__c</tabs>
+    <tabs>Integration_Log__c</tabs>
+    <tabs>Insured_Party__c</tabs>
+    <uiType>Lightning</uiType>
+    <utilityBar>SecureShield_UtilityBar</utilityBar>
+</CustomApplication>

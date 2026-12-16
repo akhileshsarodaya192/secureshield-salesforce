@@ -1,0 +1,603 @@
+<template>
+    <div class="dashboard-wrapper">
+        <!-- Header Banner -->
+        <div class="slds-card slds-m-bottom_medium header-card">
+            <div class="slds-card__body slds-card__body_inner slds-grid slds-wrap slds-grid_align-spread slds-grid_vertical-align-center">
+                <div class="slds-media slds-media_center">
+                    <div class="slds-media__figure">
+                        <lightning-icon icon-name="standard:person_account" size="large" alternative-text="Sales Agent"></lightning-icon>
+                    </div>
+                    <div class="slds-media__body">
+                        <p class="slds-text-title_caps slds-text-color_weak">SecureShield Health Insurance</p>
+                        <h1 class="slds-text-heading_medium slds-m-top_xxx-small">Sales Agent Performance & Book of Business</h1>
+                    </div>
+                </div>
+                <div class="slds-button-group slds-m-top_small slds-large-m-top_none" role="group">
+                    <lightning-button label="New Lead" icon-name="utility:add" variant="brand" onclick={handleNewLead}></lightning-button>
+                    <lightning-button label="My Opportunities" onclick={handleViewOpportunities}></lightning-button>
+                    <lightning-button label="My Policies" onclick={handleViewPolicies}></lightning-button>
+                    <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh" title="Refresh Metrics" onclick={handleRefresh} disabled={isRefreshing}></lightning-button-icon>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <template lwc:if={error}>
+            <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_medium" role="alert">
+                <h2>{error}</h2>
+            </div>
+        </template>
+
+        <!-- Loading State -->
+        <template lwc:if={isRefreshing}>
+            <lightning-spinner alternative-text="Refreshing metrics" size="small"></lightning-spinner>
+        </template>
+
+        <template lwc:if={hasData}>
+            <!-- Row 1: Top Executive KPI Cards -->
+            <div class="slds-grid slds-wrap slds-gutters_small slds-m-bottom_medium">
+                <!-- Active GWP & Sum Insured -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4 slds-m-bottom_small">
+                    <div class="slds-box slds-theme_default kpi-card kpi-blue">
+                        <p class="slds-text-title_caps slds-text-color_weak">Active Annual Premium</p>
+                        <p class="kpi-value">
+                            <lightning-formatted-number value={data.totalActivePremium} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                        </p>
+                        <p class="slds-text-body_small slds-text-color_weak">
+                            {data.activePoliciesCount} Active Policies • {data.totalCoveredLives} Lives • Avg:
+                            <lightning-formatted-number value={data.averageTicketSize} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Earned Commissions YTD -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4 slds-m-bottom_small">
+                    <div class="slds-box slds-theme_default kpi-card kpi-green">
+                        <p class="slds-text-title_caps slds-text-color_weak">Earned Commission (YTD)</p>
+                        <p class="kpi-value">
+                            <lightning-formatted-number value={data.earnedYtd} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                        </p>
+                        <p class="slds-text-body_small slds-text-color_weak">
+                            MTD: <lightning-formatted-number value={data.earnedMtd} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                             • Accrued: <lightning-formatted-number value={data.accruedAmount} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Sales Pipeline, Drafts & Unissued Won Deals -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4 slds-m-bottom_small">
+                    <div class="slds-box slds-theme_default kpi-card kpi-amber">
+                        <p class="slds-text-title_caps slds-text-color_weak">Open Pipeline & Drafts</p>
+                        <p class="kpi-value">
+                            <lightning-formatted-number value={data.openPipelineAmount} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                        </p>
+                        <p class="slds-text-body_small slds-text-color_weak">
+                            {data.openLeadsCount} Leads • {data.openOpportunitiesCount} Opps • {data.draftPoliciesCount} Drafts • {data.closedWonMissingPolicyCount} Unissued Won
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Persistency, Renewals & Upcoming Collections -->
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4 slds-m-bottom_small">
+                    <div class="slds-box slds-theme_default kpi-card kpi-purple">
+                        <p class="slds-text-title_caps slds-text-color_weak">Persistency & Collections</p>
+                        <p class="kpi-value">{data.persistencyRate}%</p>
+                        <p class="slds-text-body_small slds-text-color_weak">
+                            {data.openRenewalsCount} Renewals • {data.upcoming15DayDuesCount} Dues (15d) • {data.pendingKycAccountsCount} Pending KYC
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Leads & Opportunities Conversion Funnel -->
+            <div class="slds-grid slds-wrap slds-gutters_small slds-m-bottom_medium">
+                <!-- Leads Funnel -->
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_small">
+                    <article class="slds-card full-height">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="standard:lead" size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">Lead Generation & Conversion</h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <div class="slds-grid slds-wrap slds-gutters_x-small">
+                                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4 slds-m-bottom_x-small">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Total Generated</span>
+                                        <span class="stat-num">{data.totalLeadsCount}</span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4 slds-m-bottom_x-small">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Leads Converted</span>
+                                        <span class="stat-num slds-text-color_success">{data.convertedLeadsCount}</span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4 slds-m-bottom_x-small">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Open Leads</span>
+                                        <span class="stat-num">{data.openLeadsCount}</span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4 slds-m-bottom_x-small">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Lead Conv. Rate</span>
+                                        <span class="stat-num">{data.leadConversionRate}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Opportunities & Deal Velocity -->
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_small">
+                    <article class="slds-card full-height">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="standard:opportunity" size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">Opportunity & Quote Velocity</h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <div class="slds-grid slds-wrap slds-gutters_x-small">
+                                <div class="slds-col slds-size_1-of-3 slds-m-bottom_small">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Total Opps</span>
+                                        <span class="stat-num">{data.totalOpportunitiesCount}</span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3 slds-m-bottom_small">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Converted (Won)</span>
+                                        <span class="stat-num slds-text-color_success">{data.convertedOpportunitiesCount}</span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3 slds-m-bottom_small">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Not Converted</span>
+                                        <span class="stat-num">{data.notConvertedOpportunitiesCount}</span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Opp Win Rate</span>
+                                        <span class="stat-num">{data.conversionRate}%</span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Won — No Policy</span>
+                                        <span class="stat-num slds-text-color_error">{data.closedWonMissingPolicyCount}</span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Quotes Expiring (7d)</span>
+                                        <span class="stat-num">{data.expiringQuotesCount}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- Row 3: Portfolio Mix & Commission Breakdown -->
+            <div class="slds-grid slds-wrap slds-gutters_small slds-m-bottom_medium">
+                <!-- Portfolio Breakdown -->
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_small">
+                    <article class="slds-card full-height">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="standard:shield" size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">Health Portfolio Mix & Sum Insured</h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <div class="slds-grid slds-wrap slds-gutters_x-small">
+                                <div class="slds-col slds-size_1-of-3 slds-m-bottom_small">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Total Sum Insured</span>
+                                        <span class="stat-num">
+                                            <lightning-formatted-number value={data.totalSumInsured} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3 slds-m-bottom_small">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Avg Ticket Size</span>
+                                        <span class="stat-num">
+                                            <lightning-formatted-number value={data.averageTicketSize} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3 slds-m-bottom_small">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Open Claims</span>
+                                        <span class="stat-num">{data.openClaimsCount}</span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Basic / Gold / Plat</span>
+                                        <span class="stat-num">{data.basicTierCount} / {data.goldTierCount} / {data.platinumTierCount}</span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Indiv / Floater</span>
+                                        <span class="stat-num">{data.individualCoverCount} / {data.floaterCoverCount}</span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">New / Renewal</span>
+                                        <span class="stat-num">{data.newBusinessPoliciesCount} / {data.renewalPoliciesCount}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Commission Breakdown -->
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_small">
+                    <article class="slds-card full-height">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="standard:currency" size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">Commission Ledger Summary</h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <div class="slds-grid slds-wrap slds-gutters_x-small">
+                                <div class="slds-col slds-size_1-of-3 slds-m-bottom_small">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Accrued (Pending)</span>
+                                        <span class="stat-num">
+                                            <lightning-formatted-number value={data.accruedAmount} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3 slds-m-bottom_small">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Approved</span>
+                                        <span class="stat-num">
+                                            <lightning-formatted-number value={data.approvedAmount} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3 slds-m-bottom_small">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Paid Out</span>
+                                        <span class="stat-num">
+                                            <lightning-formatted-number value={data.paidAmount} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">New Business</span>
+                                        <span class="stat-num">
+                                            <lightning-formatted-number value={data.newBusinessCommission} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Renewal</span>
+                                        <span class="stat-num">
+                                            <lightning-formatted-number value={data.renewalCommission} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="slds-col slds-size_1-of-3">
+                                    <div class="stat-pill">
+                                        <span class="stat-label">Clawed Back</span>
+                                        <span class="stat-num slds-text-color_error">
+                                            <lightning-formatted-number value={data.clawedBackAmount} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- Row 4: Actionable Work Queues (Issuance & Deal Conversion) -->
+            <div class="slds-grid slds-wrap slds-gutters_small slds-m-bottom_medium">
+                <!-- Closed-Won Opportunities Missing a Policy -->
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_small">
+                    <article class="slds-card full-height">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="standard:opportunity" size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">Closed-Won Deals Awaiting Policy Issuance ({data.closedWonMissingPolicyCount})</h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <template lwc:if={hasDealsNeedingPolicy}>
+                                <ul class="slds-has-dividers_bottom-space">
+                                    <template for:each={data.dealsNeedingPolicy} for:item="row">
+                                        <li key={row.recordId} class="slds-item slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                            <div>
+                                                <a href="javascript:void(0);" data-id={row.recordId} onclick={handleNavigateRecord} class="slds-text-link slds-text-body_regular">{row.name}</a>
+                                                <p class="slds-text-body_small slds-text-color_weak">{row.subtitle}</p>
+                                            </div>
+                                            <div class="slds-text-align_right">
+                                                <p class="slds-text-body_regular">
+                                                    <lightning-formatted-number value={row.amount} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                                                </p>
+                                                <span class={row.badgeClass}>{row.badgeLabel}</span>
+                                            </div>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </template>
+                            <template lwc:else>
+                                <p class="slds-text-body_small slds-text-color_weak">Every Closed-Won Opportunity has an issued policy.</p>
+                            </template>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Draft Policies to Activate -->
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_small">
+                    <article class="slds-card full-height">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="standard:task" size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">Draft Policies Awaiting First Payment ({data.draftPoliciesCount})</h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <template lwc:if={hasDraftPolicies}>
+                                <ul class="slds-has-dividers_bottom-space">
+                                    <template for:each={data.draftPolicies} for:item="row">
+                                        <li key={row.recordId} class="slds-item slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                            <div>
+                                                <a href="javascript:void(0);" data-id={row.recordId} onclick={handleNavigateRecord} class="slds-text-link slds-text-body_regular">{row.name}</a>
+                                                <p class="slds-text-body_small slds-text-color_weak">{row.subtitle}</p>
+                                            </div>
+                                            <div class="slds-text-align_right">
+                                                <p class="slds-text-body_regular">
+                                                    <lightning-formatted-number value={row.amount} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                                                </p>
+                                                <span class={row.badgeClass}>{row.badgeLabel}</span>
+                                            </div>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </template>
+                            <template lwc:else>
+                                <p class="slds-text-body_small slds-text-color_weak">All issued policies have received their initial payment.</p>
+                            </template>
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- Row 5: Retention, Collections, KYC & Claims Queues -->
+            <div class="slds-grid slds-wrap slds-gutters_small">
+                <!-- Priority Renewals -->
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_small">
+                    <article class="slds-card full-height">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="standard:contract" size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">Priority Policy Renewals ({data.openRenewalsCount})</h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <template lwc:if={hasUrgentRenewals}>
+                                <ul class="slds-has-dividers_bottom-space">
+                                    <template for:each={data.urgentRenewals} for:item="row">
+                                        <li key={row.recordId} class="slds-item slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                            <div>
+                                                <a href="javascript:void(0);" data-id={row.recordId} onclick={handleNavigateRecord} class="slds-text-link slds-text-body_regular">{row.name}</a>
+                                                <p class="slds-text-body_small slds-text-color_weak">{row.subtitle}</p>
+                                            </div>
+                                            <div class="slds-text-align_right">
+                                                <p class="slds-text-body_regular">
+                                                    <lightning-formatted-number value={row.amount} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                                                </p>
+                                                <span class={row.badgeClass}>{row.badgeLabel}</span>
+                                            </div>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </template>
+                            <template lwc:else>
+                                <p class="slds-text-body_small slds-text-color_weak">No open renewal trackers in the 30-day window.</p>
+                            </template>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Overdue Grace-Period Installments -->
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_small">
+                    <article class="slds-card full-height">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="standard:recent" size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">Overdue Installments ({data.overduePaymentsCount}) • {data.upcoming15DayDuesCount} Due in 15d</h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <template lwc:if={hasOverdueInstallments}>
+                                <ul class="slds-has-dividers_bottom-space">
+                                    <template for:each={data.overdueInstallments} for:item="row">
+                                        <li key={row.recordId} class="slds-item slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                            <div>
+                                                <a href="javascript:void(0);" data-id={row.recordId} onclick={handleNavigateRecord} class="slds-text-link slds-text-body_regular">{row.name}</a>
+                                                <p class="slds-text-body_small slds-text-color_weak">{row.subtitle}</p>
+                                            </div>
+                                            <div class="slds-text-align_right">
+                                                <p class="slds-text-body_regular">
+                                                    <lightning-formatted-number value={row.amount} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                                                </p>
+                                                <span class={row.badgeClass}>{row.badgeLabel}</span>
+                                            </div>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </template>
+                            <template lwc:else>
+                                <p class="slds-text-body_small slds-text-color_weak">Zero overdue installments across your active policies.</p>
+                            </template>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Pending KYC Policyholders -->
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_small">
+                    <article class="slds-card full-height">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="standard:account" size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">Policyholders Pending KYC ({data.pendingKycAccountsCount})</h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <template lwc:if={hasPendingKycAccounts}>
+                                <ul class="slds-has-dividers_bottom-space">
+                                    <template for:each={data.pendingKycAccounts} for:item="row">
+                                        <li key={row.recordId} class="slds-item slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                            <div>
+                                                <a href="javascript:void(0);" data-id={row.recordId} onclick={handleNavigateRecord} class="slds-text-link slds-text-body_regular">{row.name}</a>
+                                                <p class="slds-text-body_small slds-text-color_weak">{row.subtitle}</p>
+                                            </div>
+                                            <div class="slds-text-align_right">
+                                                <span class={row.badgeClass}>{row.badgeLabel}</span>
+                                            </div>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </template>
+                            <template lwc:else>
+                                <p class="slds-text-body_small slds-text-color_weak">All policyholder accounts are KYC Verified.</p>
+                            </template>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Open Policyholder Claims & Recent Commissions -->
+                <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-m-bottom_small">
+                    <article class="slds-card full-height">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="standard:case" size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">Open Policyholder Claims ({data.openClaimsCount})</h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <template lwc:if={hasOpenClaims}>
+                                <ul class="slds-has-dividers_bottom-space">
+                                    <template for:each={data.openClaims} for:item="row">
+                                        <li key={row.recordId} class="slds-item slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                            <div>
+                                                <a href="javascript:void(0);" data-id={row.recordId} onclick={handleNavigateRecord} class="slds-text-link slds-text-body_regular">{row.name}</a>
+                                                <p class="slds-text-body_small slds-text-color_weak">{row.subtitle}</p>
+                                            </div>
+                                            <div class="slds-text-align_right">
+                                                <p class="slds-text-body_regular">
+                                                    <lightning-formatted-number value={row.amount} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                                                </p>
+                                                <span class={row.badgeClass}>{row.badgeLabel}</span>
+                                            </div>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </template>
+                            <template lwc:else>
+                                <p class="slds-text-body_small slds-text-color_weak">No open claims on your active policies.</p>
+                            </template>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- Recent Commissions -->
+                <div class="slds-col slds-size_1-of-1 slds-m-bottom_small">
+                    <article class="slds-card">
+                        <div class="slds-card__header slds-grid">
+                            <header class="slds-media slds-media_center slds-has-flexi-truncate">
+                                <div class="slds-media__figure">
+                                    <lightning-icon icon-name="standard:reward" size="small"></lightning-icon>
+                                </div>
+                                <div class="slds-media__body">
+                                    <h2 class="slds-card__header-title">Recent Commissions</h2>
+                                </div>
+                            </header>
+                        </div>
+                        <div class="slds-card__body slds-card__body_inner">
+                            <template lwc:if={hasRecentCommissions}>
+                                <ul class="slds-has-dividers_bottom-space">
+                                    <template for:each={data.recentCommissions} for:item="row">
+                                        <li key={row.recordId} class="slds-item slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                            <div>
+                                                <a href="javascript:void(0);" data-id={row.recordId} onclick={handleNavigateRecord} class="slds-text-link slds-text-body_regular">{row.name}</a>
+                                                <p class="slds-text-body_small slds-text-color_weak">{row.subtitle}</p>
+                                            </div>
+                                            <div class="slds-text-align_right">
+                                                <p class="slds-text-body_regular">
+                                                    <lightning-formatted-number value={row.amount} format-style="currency" currency-code="INR" maximum-fraction-digits="0"></lightning-formatted-number>
+                                                </p>
+                                                <span class={row.badgeClass}>{row.badgeLabel}</span>
+                                            </div>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </template>
+                            <template lwc:else>
+                                <p class="slds-text-body_small slds-text-color_weak">No commission records generated yet.</p>
+                            </template>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>
