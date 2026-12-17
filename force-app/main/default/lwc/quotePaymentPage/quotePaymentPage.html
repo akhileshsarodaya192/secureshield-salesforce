@@ -1,0 +1,98 @@
+<template>
+    <div class="slds-align_absolute-center slds-p-around_large">
+        <div class="slds-card slds-size_1-of-1 slds-medium-size_1-of-2 slds-p-around_large" style="max-width:560px;">
+            <div class="slds-text-align_center slds-m-bottom_medium">
+                <h1 class="slds-text-heading_large" style="color:#1B365D;font-weight:bold;">
+                    SecureShield Health Insurance
+                </h1>
+                <p class="slds-text-body_small slds-text-color_weak">First Premium Payment &amp; Policy Activation</p>
+            </div>
+
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading quote..." size="medium"></lightning-spinner>
+            </template>
+
+            <template if:true={error}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_medium" role="alert">
+                    <h2>{error}</h2>
+                </div>
+            </template>
+
+            <!-- Payment Success State -->
+            <template if:true={isPaid}>
+                <div class="slds-box slds-theme_success slds-text-align_center">
+                    <lightning-icon icon-name="utility:success" variant="inverse" size="large"></lightning-icon>
+                    <h2 class="slds-text-heading_medium slds-m-top_small">Payment Complete!</h2>
+                    <p class="slds-m-top_x-small">
+                        Your SecureShield policy has been issued and activated. A welcome email with your policy details has been sent.
+                    </p>
+                </div>
+            </template>
+
+            <!-- Quote Summary & Payment Form -->
+            <template if:true={showPaymentForm}>
+                <div class="slds-box slds-theme_shade slds-m-bottom_medium">
+                    <div class="slds-grid slds-wrap slds-gutters_small">
+                        <div class="slds-col slds-size_1-of-2 slds-m-bottom_small">
+                            <p class="slds-text-title_caps slds-text-color_weak">Quote Number</p>
+                            <p class="slds-text-heading_small">{quote.quoteNumber}</p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2 slds-m-bottom_small">
+                            <p class="slds-text-title_caps slds-text-color_weak">Plan &amp; Cover</p>
+                            <p class="slds-text-heading_small">{quote.planTier} ({quote.coverType})</p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <p class="slds-text-title_caps slds-text-color_weak">Sum Insured</p>
+                            <p class="slds-text-heading_small">
+                                <lightning-formatted-number
+                                    value={quote.sumInsured}
+                                    format-style="currency"
+                                    currency-code="INR">
+                                </lightning-formatted-number>
+                            </p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-2">
+                            <p class="slds-text-title_caps slds-text-color_weak">Amount Due</p>
+                            <p class="slds-text-heading_medium" style="color:#0176D3;font-weight:bold;">
+                                <lightning-formatted-number
+                                    value={quote.grandTotal}
+                                    format-style="currency"
+                                    currency-code="INR">
+                                </lightning-formatted-number>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <lightning-combobox
+                    name="paymentMethod"
+                    label="Payment Method"
+                    value={paymentMethod}
+                    options={paymentMethodOptions}
+                    onchange={handleChange}
+                    class="slds-m-bottom_small"
+                    required>
+                </lightning-combobox>
+
+                <lightning-input
+                    name="transactionRef"
+                    label="Transaction Reference (Optional)"
+                    value={transactionRef}
+                    placeholder="e.g. UPI-REF-12345"
+                    onchange={handleChange}
+                    class="slds-m-bottom_medium">
+                </lightning-input>
+
+                <div class="slds-text-align_center">
+                    <lightning-button
+                        variant="brand"
+                        label="Pay 1st Premium & Activate Policy"
+                        onclick={handlePay}
+                        disabled={isProcessing}
+                        stretch>
+                    </lightning-button>
+                </div>
+            </template>
+        </div>
+    </div>
+</template>

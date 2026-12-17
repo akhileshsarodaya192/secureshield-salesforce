@@ -7,6 +7,7 @@ import { RefreshEvent } from 'lightning/refresh';
 import getOptions from '@salesforce/apex/QuoteController.getOptions';
 import getQuote from '@salesforce/apex/QuoteController.getQuote';
 import saveQuote from '@salesforce/apex/QuoteController.saveQuote';
+import sendQuote from '@salesforce/apex/QuoteDeliveryController.sendQuote';
 
 const FLOATER = 'Family Floater';
 const OPPORTUNITY_PREFIX = '006';
@@ -26,8 +27,10 @@ export default class QuoteBuilder extends NavigationMixin(LightningElement) {
     regionOptions = [];
 
     quote;
+    savedQuoteId;
     error;
     isLoading = false;
+    isSendingQuote = false;
 
     @wire(getOptions)
     wiredOptions({ data, error }) {
@@ -61,6 +64,7 @@ export default class QuoteBuilder extends NavigationMixin(LightningElement) {
         this[field] = event.detail.value;
         // An old quote must not stay on screen after an input changes
         this.quote = undefined;
+        this.savedQuoteId = undefined;
         this.error = undefined;
     }
 
@@ -71,6 +75,7 @@ export default class QuoteBuilder extends NavigationMixin(LightningElement) {
         this.isLoading = true;
         this.error = undefined;
         this.quote = undefined;
+        this.savedQuoteId = undefined;
         try {
             this.quote = await getQuote({
                 planTier: this.planTier,
@@ -103,6 +108,9 @@ export default class QuoteBuilder extends NavigationMixin(LightningElement) {
                 memberCount: this.isFloater ? Number(this.memberCount) : null
             });
 
+            // Store the created Quote ID so the "Send Quote (Email & SMS)" button appears
+            this.savedQuoteId = this.quote?.quoteId || this.quote?.Id;
+
             // Refresh Opportunity LDS cache and Lightning view
             await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
             this.dispatchEvent(new RefreshEvent());
@@ -110,30 +118,59 @@ export default class QuoteBuilder extends NavigationMixin(LightningElement) {
             this.dispatchEvent(
                 new ShowToastEvent({
                     title: 'Quote created',
-                    message: `Quote ${this.quote.quoteNumber} was created and synced to the Opportunity.`,
+                    message: `Quote ${this.quote.quoteNumber} was created and synced to the Opportunity. You can now send it via Email & SMS.`,
                     variant: 'success'
                 })
             );
-
-            // Closes the pop-up when opened as a Quick Action; no-op on a record page
-            this.dispatchEvent(new CloseActionScreenEvent());
-
-            // Navigate to the newly created Quote record
-            const createdQuoteId = this.quote?.quoteId || this.quote?.Id;
-            if (createdQuoteId) {
-                this[NavigationMixin.Navigate]({
-                    type: 'standard__recordPage',
-                    attributes: {
-                        recordId: createdQuoteId,
-                        objectApiName: 'Quote',
-                        actionName: 'view'
-                    }
-                });
-            }
         } catch (e) {
             this.error = this.reduceError(e);
         } finally {
             this.isLoading = false;
+        }
+    }
+
+    async handleSendQuote() {
+        if (!this.savedQuoteId) {
+            return;
+        }
+        this.isSendingQuote = true;
+        this.error = undefined;
+        try {
+            const paymentUrl = await sendQuote({
+                quoteId: this.savedQuoteId,
+                recipientEmail: null, // Falls back to Opportunity's primary Contact.Email
+                recipientPhone: null  // Falls back to Contact.MobilePhone / Phone
+            });
+
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Quote Sent',
+                    message: `Quote emailed & SMS logged with payment link: ${paymentUrl}`,
+                    variant: 'success'
+                })
+            );
+
+            // Close modal if opened as Quick Action and navigate to the Quote record
+            this.dispatchEvent(new CloseActionScreenEvent());
+            this[NavigationMixin.Navigate]({
+                type: 'standard__recordPage',
+                attributes: {
+                    recordId: this.savedQuoteId,
+                    objectApiName: 'Quote',
+                    actionName: 'view'
+                }
+            });
+        } catch (e) {
+            this.error = this.reduceError(e);
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Send Failed',
+                    message: this.error,
+                    variant: 'error'
+                })
+            );
+        } finally {
+            this.isSendingQuote = false;
         }
     }
 
@@ -144,6 +181,7 @@ export default class QuoteBuilder extends NavigationMixin(LightningElement) {
         this.eldestAge = undefined;
         this.memberCount = 2;
         this.quote = undefined;
+        this.savedQuoteId = undefined;
         this.error = undefined;
     }
 

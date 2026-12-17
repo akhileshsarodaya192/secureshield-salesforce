@@ -1,0 +1,182 @@
+<template>
+    <lightning-card title="File a Claim" icon-name="standard:case">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading policy details..." size="medium"></lightning-spinner>
+            </template>
+
+            <template if:true={error}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+                    <span class="slds-assistive-text">Error</span>
+                    <h2>{error}</h2>
+                </div>
+            </template>
+
+            <template if:true={context}>
+                <!-- Policy Eligibility Summary Strip -->
+                <div class="slds-box slds-theme_shade slds-m-bottom_medium">
+                    <div class="slds-grid slds-wrap slds-gutters_small">
+                        <div class="slds-col slds-size_1-of-3">
+                            <p class="slds-text-title_caps slds-text-color_weak">Policy Status</p>
+                            <p class="slds-text-heading_small">{context.status}</p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-3">
+                            <p class="slds-text-title_caps slds-text-color_weak">Remaining Sum Insured</p>
+                            <p class="slds-text-heading_small">
+                                <lightning-formatted-number
+                                    value={context.remainingSumInsured}
+                                    format-style="currency"
+                                    currency-code="INR">
+                                </lightning-formatted-number>
+                            </p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-3">
+                            <p class="slds-text-title_caps slds-text-color_weak">Waiting Period Ends</p>
+                            <p class="slds-text-heading_small">
+                                <lightning-formatted-date-time value={context.waitingPeriodEndDate}></lightning-formatted-date-time>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Eligibility Warnings -->
+                <template if:false={context.isActive}>
+                    <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_small" role="alert">
+                        Claims can only be filed against an Active policy. Current status is {context.status}.
+                    </div>
+                </template>
+
+                <template if:false={context.isWaitingPeriodOver}>
+                    <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_small" role="alert">
+                        This policy is still within its 30-day initial waiting period. Incidents before the waiting period end date may be rejected.
+                    </div>
+                </template>
+
+                <!-- Claim Intake Form -->
+                <div class="slds-grid slds-wrap slds-gutters_small">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                        <lightning-combobox
+                            name="claimType"
+                            label="Claim Type"
+                            value={claimType}
+                            options={claimTypeOptions}
+                            onchange={handleInputChange}
+                            required>
+                        </lightning-combobox>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                        <lightning-combobox
+                            name="insuredPartyId"
+                            label="Insured Member"
+                            value={insuredPartyId}
+                            options={context.insuredParties}
+                            placeholder="Select insured member"
+                            onchange={handleInputChange}
+                            required>
+                        </lightning-combobox>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                        <lightning-combobox
+                            name="coverageId"
+                            label="Coverage / Rider"
+                            value={coverageId}
+                            options={context.coverages}
+                            placeholder="Select coverage"
+                            onchange={handleInputChange}>
+                        </lightning-combobox>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                        <lightning-input
+                            type="number"
+                            name="claimedAmount"
+                            label="Claimed Amount (₹)"
+                            value={claimedAmount}
+                            formatter="currency"
+                            step="0.01"
+                            min="1"
+                            onchange={handleInputChange}
+                            required>
+                        </lightning-input>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                        <lightning-input
+                            type="date"
+                            name="incidentDate"
+                            label="Admission / Incident Date"
+                            value={incidentDate}
+                            onchange={handleInputChange}
+                            required>
+                        </lightning-input>
+                    </div>
+
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                        <lightning-input
+                            type="date"
+                            name="dischargeDate"
+                            label="Discharge Date"
+                            value={dischargeDate}
+                            onchange={handleInputChange}>
+                        </lightning-input>
+                    </div>
+
+                    <template if:true={isCashless}>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                            <lightning-combobox
+                                name="partnerId"
+                                label="Network Hospital Partner"
+                                value={partnerId}
+                                options={context.networkPartners}
+                                placeholder="Select network hospital"
+                                onchange={handleInputChange}
+                                required>
+                            </lightning-combobox>
+                        </div>
+
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_small">
+                            <lightning-input
+                                type="number"
+                                name="preAuthAmount"
+                                label="Pre-Auth Amount (₹)"
+                                value={preAuthAmount}
+                                formatter="currency"
+                                step="0.01"
+                                min="0"
+                                onchange={handleInputChange}>
+                            </lightning-input>
+                        </div>
+                    </template>
+
+                    <div class="slds-col slds-size_1-of-1 slds-m-bottom_medium">
+                        <lightning-textarea
+                            name="diagnosis"
+                            label="Diagnosis / Treatment Notes"
+                            value={diagnosis}
+                            max-length="255"
+                            onchange={handleInputChange}>
+                        </lightning-textarea>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="slds-text-align_right">
+                    <lightning-button
+                        label="Reset"
+                        onclick={handleReset}
+                        class="slds-m-right_x-small"
+                        disabled={isSubmitting}>
+                    </lightning-button>
+                    <lightning-button
+                        variant="brand"
+                        label="Submit Claim"
+                        onclick={handleSubmit}
+                        disabled={isSubmitDisabled}>
+                    </lightning-button>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

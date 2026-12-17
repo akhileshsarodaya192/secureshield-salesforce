@@ -75,6 +75,17 @@
                 <lightning-button lwc:if={canSave} class="slds-m-left_x-small" variant="success" label="Save quote" onclick={handleSaveQuote} disabled={isLoading}></lightning-button>
             </div>
 
+            <template if:true={savedQuoteId}>
+                <lightning-button
+                    variant="brand-outline"
+                    label="Send Quote (Email & SMS)"
+                    icon-name="utility:email"
+                    onclick={handleSendQuote}
+                    disabled={isSendingQuote}
+                    class="slds-m-left_small">
+                </lightning-button>
+            </template>
+
             <div lwc:if={quote} class="slds-box slds-m-top_medium">
                 <p class="slds-text-title">Annual premium</p>
                 <p class="slds-text-heading_large">
