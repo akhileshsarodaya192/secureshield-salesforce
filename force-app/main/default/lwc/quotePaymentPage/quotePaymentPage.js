@@ -18,8 +18,9 @@ export default class QuotePaymentPage extends LightningElement {
     get paymentMethodOptions() {
         return [
             { label: 'UPI', value: 'UPI' },
-            { label: 'Credit/Debit Card', value: 'Credit/Debit Card' },
             { label: 'Net Banking', value: 'Net Banking' },
+            { label: 'Credit Card', value: 'Credit Card' },
+            { label: 'Debit Card', value: 'Debit Card' },
             { label: 'Auto-Debit', value: 'Auto-Debit' }
         ];
     }

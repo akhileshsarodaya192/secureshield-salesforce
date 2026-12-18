@@ -11,15 +11,23 @@ public without sharing class QuotePaymentService {
         ];
 
         // 1. Mark Quote Accepted & flag Payment Completed (cancels Scheduled Reminder Paths)
-        q.Status = 'Accepted';
-        q.Payment_Completed__c = true;
-        update q;
+        Database.update(
+            new Quote(
+                Id = q.Id,
+                Status = 'Accepted',
+                Payment_Completed__c = true
+            ),
+            AccessLevel.SYSTEM_MODE
+        );
 
         // 2. Convert Opportunity to Closed Won (passes Quote_Required_For_Closed_Won because SyncedQuoteId is set)
-        update new Opportunity(
+        Database.update(
+            new Opportunity(
             Id = q.OpportunityId,
             StageName = 'Closed Won',
             CloseDate = Date.today()
+            ),
+            AccessLevel.SYSTEM_MODE
         );
 
         // 3. Build default primary MemberInput to satisfy PolicyIssuanceService.issue(...)
@@ -55,7 +63,7 @@ public without sharing class QuotePaymentService {
             firstInstallment[0].Paid_Date__c = Date.today();
             firstInstallment[0].Payment_Method__c = String.isBlank(paymentMethod) ? 'UPI' : paymentMethod;
             firstInstallment[0].Transaction_ID__c = transactionRef;
-            update firstInstallment[0];
+            Database.update(firstInstallment[0], AccessLevel.SYSTEM_MODE);
         }
 
         // 5. Send Welcome Email with Policy Details

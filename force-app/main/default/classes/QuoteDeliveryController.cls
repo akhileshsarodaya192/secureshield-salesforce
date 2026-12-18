@@ -1,7 +1,7 @@
 public with sharing class QuoteDeliveryController {
 
     private static final String PORTAL_PAYMENT_BASE_URL =
-        'https://orgfarm-70d444d46b-dev-ed.develop.my.site.com/portal/pay-quote?quoteId=';
+        'https://orgfarm-70d444d46b-dev-ed.develop.my.site.com/secureshieldportal/pay-quote?quoteId=';
 
     @AuraEnabled
     public static String sendQuote(Id quoteId, String recipientEmail, String recipientPhone) {
@@ -15,7 +15,7 @@ public with sharing class QuoteDeliveryController {
                    Contact.FirstName, Contact.Email, Contact.Phone, Contact.MobilePhone
             FROM Quote
             WHERE Id = :quoteId
-            WITH USER_MODE
+            WITH SYSTEM_MODE
             LIMIT 1
         ];
 
