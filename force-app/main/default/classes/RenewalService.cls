@@ -101,7 +101,8 @@ public without sharing class RenewalService {
             Policy__c prior = [
                 SELECT Id, Account__c, Agent__c, Primary_Contact__c, Product__c, Policy_Type__c, Plan_Tier__c,
                        Cover_Type__c, Sum_Insured__c, Annual_Premium__c, Payment_Frequency__c,
-                       End_Date__c, Claims_Count__c, No_Claim_Bonus_Percent__c, Members_Count__c
+                       End_Date__c, Claims_Count__c, No_Claim_Bonus_Percent__c, Members_Count__c,
+                       Waiting_Period_End_Date__c
                 FROM Policy__c
                 WHERE Id = :tracker.Policy__c
                 LIMIT 1
@@ -133,6 +134,7 @@ public without sharing class RenewalService {
                 End_Date__c = newEnd,
                 No_Claim_Bonus_Percent__c = nextNcb,
                 Renewal_Of__c = prior.Id,
+                //Waiting_Period_End_Date__c = prior.Waiting_Period_End_Date__c,
                 Status__c = PolicyService.STATUS_DRAFT
             );
             insert renewed;
