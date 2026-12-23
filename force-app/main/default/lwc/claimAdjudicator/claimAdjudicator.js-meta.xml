@@ -10,6 +10,7 @@
         <targetConfig targets="lightning__RecordPage">
             <objects>
                 <object>Claim__c</object>
+                <object>Case</object>
             </objects>
         </targetConfig>
     </targetConfigs>

@@ -1,10 +1,11 @@
 import { LightningElement, api, wire } from 'lwc';
 import { refreshApex } from '@salesforce/apex';
-import { getRecordNotifyChange } from 'lightning/uiRecordApi';
+import { getRecord, getFieldValue, getRecordNotifyChange } from 'lightning/uiRecordApi';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getClaimDetails from '@salesforce/apex/ClaimController.getClaimDetails';
 import adjudicate from '@salesforce/apex/ClaimController.adjudicate';
 import settle from '@salesforce/apex/ClaimController.settle';
+import CASE_CLAIM_FIELD from '@salesforce/schema/Case.Claim__c';
 
 const REJECTION_OPTIONS = [
     { label: 'Policy Not Active', value: 'Policy Not Active' },
@@ -22,6 +23,7 @@ const REJECTION_OPTIONS = [
 
 export default class ClaimAdjudicator extends LightningElement {
     @api recordId;
+    @api objectApiName;
 
     rejectionOptions = REJECTION_OPTIONS;
     wiredResult;
@@ -31,7 +33,24 @@ export default class ClaimAdjudicator extends LightningElement {
     seniorOverride = false;
     isBusy = false;
 
-    @wire(getClaimDetails, { claimId: '$recordId' })
+    claimIdToLoad;
+
+    connectedCallback() {
+        if (this.objectApiName === 'Claim__c') {
+            this.claimIdToLoad = this.recordId;
+        }
+    }
+
+    @wire(getRecord, { recordId: '$recordId', fields: [CASE_CLAIM_FIELD] })
+    wiredCase({ data, error }) {
+        if (this.objectApiName === 'Case' && data) {
+            this.claimIdToLoad = getFieldValue(data, CASE_CLAIM_FIELD);
+        } else if (error) {
+            console.error('wiredCase error:', error);
+        }
+    }
+
+    @wire(getClaimDetails, { claimId: '$claimIdToLoad' })
     wiredClaim(result) {
         this.wiredResult = result;
         if (result.data) {
@@ -94,14 +113,14 @@ export default class ClaimAdjudicator extends LightningElement {
         this.isBusy = true;
         try {
             this.summary = await adjudicate({
-                claimId: this.recordId,
+                claimId: this.claimIdToLoad,
                 decision,
                 approvedAmount: this.approvedAmount,
                 notes: this.rejectionReason,
                 seniorOverride: this.seniorOverride
             });
             await refreshApex(this.wiredResult);
-            getRecordNotifyChange([{ recordId: this.recordId }]);
+            this.notifyRecords();
             this.toast('Claim Updated', `Claim status updated to ${decision}.`, 'success');
         } catch (e) {
             this.toast('Adjudication Blocked', e?.body?.message || 'Unable to update claim.', 'error');
@@ -113,15 +132,26 @@ export default class ClaimAdjudicator extends LightningElement {
     async handleSettle() {
         this.isBusy = true;
         try {
-            this.summary = await settle({ claimId: this.recordId, settlementDate: null });
+            this.summary = await settle({
+                claimId: this.claimIdToLoad,
+                settlementDate: null
+            });
             await refreshApex(this.wiredResult);
-            getRecordNotifyChange([{ recordId: this.recordId }]);
+            this.notifyRecords();
             this.toast('Claim Settled', 'Claim marked Paid and Policy remaining sum insured updated.', 'success');
         } catch (e) {
             this.toast('Settlement Error', e?.body?.message || 'Unable to settle claim.', 'error');
         } finally {
             this.isBusy = false;
         }
+    }
+
+    notifyRecords() {
+        const records = [{ recordId: this.claimIdToLoad }];
+        if (this.objectApiName === 'Case' && this.recordId) {
+            records.push({ recordId: this.recordId });
+        }
+        getRecordNotifyChange(records);
     }
 
     toast(title, message, variant) {
