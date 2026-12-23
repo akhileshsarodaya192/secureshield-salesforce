@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ListView xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>All</fullName>
+    <columns>NAME</columns>
+    <columns>Claim_Type__c</columns>
+    <columns>Claimant__c</columns>
+    <columns>Claimed_Amount__c</columns>
+    <columns>Policy__c</columns>
+    <columns>Case__c</columns>
+    <columns>Status__c</columns>
     <filterScope>Everything</filterScope>
     <label>All</label>
 </ListView>
