@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Call_Outcome__c</fullName>
+    <label>Call Outcome</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Connected - Customer Declined</fullName>
+                <default>false</default>
+                <label>Connected - Customer Declined</label>
+            </value>
+            <value>
+                <fullName>Connected - Customer Will Pay</fullName>
+                <default>false</default>
+                <label>Connected - Customer Will Pay</label>
+            </value>
+            <value>
+                <fullName>Not Connected - No Answer</fullName>
+                <default>false</default>
+                <label>Not Connected - No Answer</label>
+            </value>
+            <value>
+                <fullName>Wrong Number / Invalid</fullName>
+                <default>false</default>
+                <label>Wrong Number / Invalid</label>
+            </value>
+            <value>
+                <fullName>Connected - Requirements Provided</fullName>
+                <default>false</default>
+                <label>Connected - Requirements Provided</label>
+            </value>
+            <value>
+                <fullName>Connected - Busy</fullName>
+                <default>false</default>
+                <label>Connected - Busy</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

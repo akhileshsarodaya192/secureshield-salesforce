@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Quote_Eldest_Age__c</fullName>
-    <label>Quote Eldest Age</label>
     <description>Age used to pick the rate band</description>
+    <externalId>false</externalId>
+    <label>Quote Eldest Age</label>
+    <precision>3</precision>
     <required>false</required>
+    <scale>0</scale>
+    <trackFeedHistory>false</trackFeedHistory>
     <trackTrending>false</trackTrending>
     <type>Number</type>
-    <precision>3</precision>
-    <scale>0</scale>
+    <unique>false</unique>
 </CustomField>

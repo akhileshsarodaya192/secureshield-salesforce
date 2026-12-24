@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Quote_Region__c</fullName>
-    <label>Quote Region</label>
     <description>Region used to price the saved quote</description>
+    <externalId>false</externalId>
+    <label>Quote Region</label>
+    <length>80</length>
     <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
     <trackTrending>false</trackTrending>
     <type>Text</type>
-    <length>80</length>
+    <unique>false</unique>
 </CustomField>

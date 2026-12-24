@@ -15,7 +15,7 @@ public with sharing class QuoteDeliveryController {
                    Contact.FirstName, Contact.Email, Contact.Phone, Contact.MobilePhone
             FROM Quote
             WHERE Id = :quoteId
-            WITH SYSTEM_MODE
+            WITH USER_MODE
             LIMIT 1
         ];
 

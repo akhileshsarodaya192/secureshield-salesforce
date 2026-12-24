@@ -7,6 +7,10 @@
     <picklistValues>
         <picklist>AccountSource</picklist>
         <values>
+            <fullName>Insurance Broker</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Other</fullName>
             <default>false</default>
         </values>
