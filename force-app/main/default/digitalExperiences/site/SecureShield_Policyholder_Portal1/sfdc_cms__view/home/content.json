@@ -9,6 +9,7 @@
             "backgroundImageConfig" : "",
             "backgroundImageOverlay" : "rgba(0,0,0,0)",
             "componentSpacerSize" : "",
+            "dxpStyle" : { },
             "layoutDirectionDesktop" : "row",
             "layoutDirectionMobile" : "column",
             "layoutDirectionTablet" : "column",
@@ -24,6 +25,7 @@
                 "clientVersion" : "WebV1",
                 "codeSettingsFile" : "",
                 "deploymentName" : "SecureShield_Web_Chat",
+                "dxpStyle" : { },
                 "hideChatButtonOnLoad" : "Default",
                 "isExpSiteAuthMode" : false,
                 "mobileDeploymentName" : "",
@@ -52,6 +54,7 @@
           "attributes" : {
             "customHeadTags" : "",
             "description" : "",
+            "dxpStyle" : { },
             "pageTitle" : "Home",
             "recordId" : "{!recordId}"
           },

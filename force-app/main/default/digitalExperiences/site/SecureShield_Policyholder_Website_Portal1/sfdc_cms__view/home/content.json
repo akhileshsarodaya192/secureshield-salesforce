@@ -1,0 +1,79 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "Home",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "children" : [ {
+          "attributes" : {
+            "backgroundImageConfig" : "",
+            "backgroundImageOverlay" : "rgba(0,0,0,0)",
+            "componentSpacerSize" : "",
+            "layoutDirectionDesktop" : "row",
+            "layoutDirectionMobile" : "column",
+            "layoutDirectionTablet" : "column",
+            "maxContentWidth" : "",
+            "sectionColumnGutterWidth" : "",
+            "sectionConfig" : "{\"UUID\":\"b37b30a2-5df9-4d1b-a4da-ab8dc1c2f667\",\"columns\":[{\"UUID\":\"59234e2e-f4b0-4f5e-8014-c83a2857e49c\",\"columnName\":\"Column 1\",\"columnKey\":\"col1\",\"columnWidth\":\"12\",\"seedComponents\":null}]}",
+            "sectionMinHeight" : "",
+            "sectionVerticalAlign" : "flex-start"
+          },
+          "children" : [ {
+            "children" : [ {
+              "attributes" : {
+                "heroSubtitle" : "Calculate instant quotes, verify and renew policies with No-Claim Bonus, and get 24/7 assistance from our AI Policyholder Assistant.",
+                "heroTitle" : "Comprehensive Health Protection, Simplified.",
+                "supportPhone" : "1800-120-SHIELD (24x7 Cashless Desk)"
+              },
+              "definition" : "c:portalLanding",
+              "id" : "b6950835-173f-46e8-9b6d-6e885e5379ba",
+              "type" : "component"
+            }, {
+              "attributes" : {
+                "imageInfos" : "",
+                "richTextValue" : "<div style=\"display: flex; justify-content: center; align-items: center; margin: 50px 0; flex-direction: column; text-align: center;\"><div style=\"background-image: url(assets/img/desert.svg) !important; background-size: cover; background-position: center; height: 300px; width: 100%; max-width: 600px; min-width: 300px;\"></div><h1 class=\"slds-text-heading_medium slds-p-bottom_x-small\">Start Building Your Page</h1> <div>Drag and drop a component into the content slots.</div></div>"
+              },
+              "definition" : "community_builder:htmlEditor",
+              "id" : "57b233f7-8660-47ee-9197-a7411218c47d",
+              "type" : "component"
+            } ],
+            "id" : "59234e2e-f4b0-4f5e-8014-c83a2857e49c",
+            "name" : "col1",
+            "title" : "Column 1",
+            "type" : "region"
+          } ],
+          "definition" : "community_layout:section",
+          "id" : "b37b30a2-5df9-4d1b-a4da-ab8dc1c2f667",
+          "type" : "component"
+        } ],
+        "id" : "59ee7d1f-c661-4515-8703-1484827aa9b8",
+        "name" : "content",
+        "title" : "Content",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "pageTitle" : "Home",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "a0ecbd8c-5538-4259-b1a4-10d38cd46f2b",
+          "type" : "component"
+        } ],
+        "id" : "e0c592e7-0cc4-4efa-b892-2223f9883b75",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "community_layout:sldsFlexibleLayout",
+      "id" : "cac86f1b-561a-4b56-a291-40148cba62d3",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "home"
+  },
+  "urlName" : "home"
+}

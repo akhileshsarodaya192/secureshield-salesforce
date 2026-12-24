@@ -1,0 +1,6 @@
+{
+  "apiName" : "Pay_Quote__c",
+  "type" : "sfdc_cms__route",
+  "path" : "routes",
+  "contentKey" : "MCV6V3NLHLTZEV7J3RGY2XQV7HPQ"
+}

@@ -1,0 +1,12 @@
+{
+  "type" : "sfdc_cms__route",
+  "title" : "Pay Quote",
+  "contentBody" : {
+    "activeViewId" : "Pay_Quote",
+    "configurationTags" : [ ],
+    "pageAccess" : "UseParent",
+    "routeType" : "custom-pay-quote",
+    "urlPrefix" : "pay-quote"
+  },
+  "urlName" : "pay-quote"
+}
